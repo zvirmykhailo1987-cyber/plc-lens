@@ -59,7 +59,10 @@ class PouExplanation(BaseModel):
 class ChangeNote(BaseModel):
     model_config = ConfigDict(extra="forbid")
     change: str = Field(description="the id of the change, as given")
-    text: str = Field(min_length=3, max_length=700)
+    names: list[str] = Field(
+        min_length=1, max_length=4, description="the exact tag names this change is about, copied from `Exact names`"
+    )
+    text: str = Field(min_length=3, max_length=700, description="the note; it must contain every name in `names`, as written")
     cites: list[str] = Field(min_length=1, max_length=6)
 
 
@@ -558,8 +561,16 @@ def change_facts(change: Change, new: Project, old: Project | None) -> dict[str,
     facts: dict[str, str] = {}
     el_new = new.elements()
     el_old = old.elements() if old else {}
+    from .faithful import subject
+
+    effect = {
+        "later": " Effect on the protection: it now acts LATER (less protection).",
+        "earlier": " Effect on the protection: it now acts SOONER (more protection).",
+    }.get(str(change.detail.get("effect")), "")
+    names = ", ".join(n for n in subject(change) if n)
     facts[change.path] = (
-        f"{change.kind}, severity {change.severity}: before {change.before or '(none)'}; after {change.after or '(none)'}. {change.reason}"
+        f"{change.kind}, severity {change.severity}: before {change.before or '(none)'}; after {change.after or '(none)'}. "
+        f"{change.reason}.{effect} Exact names: {names}"
     )
     for p in change.evidence:
         if p == change.path:
@@ -575,7 +586,9 @@ CHANGE_SYSTEM = SYSTEM + (
     " You are given changes found by a deterministic diff between two versions of a project, with their severity. "
     "Do not change or question the severity. For each change write one note in your own words (do not copy the fact "
     "lines, do not write paths in the text): what changed, what it can do on the plant, and what to test before "
-    "restart. Give the change id exactly as written."
+    "restart. Give the change id exactly as written. In `names` copy the exact names listed for that change and use "
+    "each of them, letter for letter, in the text (write T_OilLo, not 'the oil pressure timer'). When an effect on the "
+    "protection is given, say it the same way: never say the protection acts sooner when it acts later."
 )
 
 
@@ -590,7 +603,7 @@ def explain_changes(client: Client, new: Project, changes: list[Change], old: Pr
         return g
     if isinstance(client, TemplateClient):
         rows = [(template_note(c), [c.path], {"change": c.id}) for c in changes]
-        _apply_gate_changes(g, rows, per_change, known, polarity_map(new))
+        _apply_gate_changes(g, rows, per_change, known, polarity_map(new), {c.id: c for c in changes})
         return g
     short = {f"C{i + 1}": c for i, c in enumerate(changes)}
     blocks = []
@@ -603,7 +616,10 @@ def explain_changes(client: Client, new: Project, changes: list[Change], old: Pr
         "change (the text before the colon), never the id.\n\n" + "\n\n".join(blocks)
     )
     stats = CallStats()
+    all_names = sorted({n for c in changes for n in _subject(c) if n})
     enums = {("ChangeNote", "cites"): list(all_facts), ("ChangeNote", "change"): list(short)}
+    if all_names:
+        enums[("ChangeNote", "names")] = all_names
     ans, hist = ask(client, CHANGE_SYSTEM, user, ChangeExplanations, stats, enums=enums)
     if isinstance(ans, ChangeExplanations) and stats.repairs < MAX_REPAIRS:
         bad = [c for n in ans.notes for c in n.cites if c not in all_facts]
@@ -614,11 +630,64 @@ def explain_changes(client: Client, new: Project, changes: list[Change], old: Pr
                 client, CHANGE_SYSTEM, user, ChangeExplanations, stats, [*hist, cite_repair(bad, list(all_facts))], enums
             )
             ans = ans2 if isinstance(ans2, ChangeExplanations) else ans
+    if isinstance(ans, ChangeExplanations) and stats.repairs < MAX_REPAIRS:
+        missing = _name_problems(ans, short)
+        if missing:
+            stats.repairs += 1
+            ans2, _ = ask(client, CHANGE_SYSTEM, user, ChangeExplanations, stats, [*hist, name_repair(missing)], enums)
+            ans = ans2 if isinstance(ans2, ChangeExplanations) else ans
     g.stats = stats
     if isinstance(ans, ChangeExplanations):
-        rows = [(n.text, n.cites, {"change": short[n.change].id if n.change in short else n.change}) for n in ans.notes]
-        _apply_gate_changes(g, rows, per_change, known, polarity_map(new))
+        rows = [
+            (
+                compose(n.names, n.text, short.get(n.change)),
+                n.cites,
+                {"change": short[n.change].id if n.change in short else n.change},
+            )
+            for n in ans.notes
+        ]
+        _apply_gate_changes(g, rows, per_change, known, polarity_map(new), {c.id: c for c in changes})
     return g
+
+
+def _name_problems(ans: ChangeExplanations, short: dict[str, Change]) -> list[str]:
+    """Notes that do not use the exact name of their element (checked in code, not trusted from the `names` field)."""
+    from .faithful import names_ok
+
+    out = []
+    for n in ans.notes:
+        c = short.get(n.change)
+        if c is None:
+            continue
+        own = [x for x in _subject(c) if x]
+        if not set(n.names) & set(own) or not names_ok(c, compose(n.names, n.text, c)):
+            out.append(f"{n.change}: `names` must be {' or '.join(own)}")
+    return out
+
+
+def compose(names: list[str], text: str, c: Change | None) -> str:
+    """The note as shown: the element's exact name (from the constrained `names` field, checked against the change)
+    leads the sentence when the model described it in words instead of naming it."""
+    from .faithful import names_ok
+
+    if c is None or names_ok(c, text):
+        return text
+    own = [x for x in names if c is not None and x in _subject(c)]
+    return f"{', '.join(own)}: {text}" if own else text
+
+
+def _subject(c: Change) -> list[str]:
+    from .faithful import subject
+
+    return subject(c)
+
+
+def name_repair(problems: list[str]) -> dict[str, str]:
+    return {
+        "role": "user",
+        "content": "In some notes `names` is not the element the change is about. Rewrite all the notes; fix these: "
+        + "; ".join(problems[:12]),
+    }
 
 
 def _apply_gate_changes(
@@ -627,7 +696,10 @@ def _apply_gate_changes(
     per_change: dict[str, dict[str, str]],
     known: set[str],
     polarity: dict[str, dict[str, set[str]]] | None = None,
+    by_id: dict[str, Change] | None = None,
 ) -> None:
+    from .faithful import effect_ok, names_ok
+
     for text, cites, extra in rows:
         g.raw_claims += 1
         facts = per_change.get(str(extra.get("change")))
@@ -638,6 +710,11 @@ def _apply_gate_changes(
         if all(c in facts for c in cites):
             g.valid_citations += 1
         why = gate_claim(text, cites, facts, known, polarity)
+        c = (by_id or {}).get(str(extra.get("change")))
+        if why is None and c is not None and not names_ok(c, text):
+            why = "does not name the element exactly"
+        if why is None and c is not None:
+            why = effect_ok(c, text)
         if why is None:
             g.kept.append(row)
         else:

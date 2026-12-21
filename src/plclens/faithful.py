@@ -17,6 +17,11 @@ ADD = re.compile(r"\badd|new\b|introduc|now (?:also )?(?:requires|needs|stops|tr
 INVERT = re.compile(r"invert|negat|opposite|revers|normally (?:open|closed)|\bNC\b|\bNO\b|NOT\b", re.I)
 UP = re.compile(r"increas|rais|higher|longer|went up|up from|extended|slower", re.I)
 DOWN = re.compile(r"decreas|lower|reduc|shorter|went down|down from|faster", re.I)
+# the protection acts sooner / later: a sentence must not claim the opposite of what the rules computed
+SOONER = re.compile(r"prematur|earlier|sooner|more (?:sensitive|often|easily)|too early|false trips?|nuisance trip", re.I)
+LATER = re.compile(
+    r"\blater\b|delay|less sensitive|too late|harder to (?:trip|stop)|not (?:trip|stop) in time|fail to (?:trip|stop)", re.I
+)
 HARMLESS = re.compile(r"harmless|no (?:safety )?impact|safe to ignore|cosmetic|does not matter|no effect", re.I)
 
 
@@ -59,10 +64,26 @@ def _values(text: str) -> set[str]:
     return vals
 
 
+def names_ok(c: Change, text: str) -> bool:
+    """The note uses the exact name of (one of) the elements the change is about."""
+    names = [n for n in subject(c) if n]
+    return not names or any(re.search(rf"(?<![A-Za-z0-9_]){re.escape(n)}(?![A-Za-z0-9_])", text) for n in names)
+
+
+def effect_ok(c: Change, text: str) -> str | None:
+    """None, or why the note states the opposite of the effect the rules computed."""
+    effect = c.detail.get("effect")
+    if effect == "later" and SOONER.search(text) and not LATER.search(text):
+        return "says the protection acts sooner; the change makes it act later"
+    if effect == "earlier" and LATER.search(text) and not SOONER.search(text):
+        return "says the protection acts later; the change makes it act sooner"
+    return None
+
+
 def check(c: Change, text: str) -> tuple[bool, str]:
     """(passes, why not)."""
     names = subject(c)
-    if names and not any(n and re.search(rf"\b{re.escape(n)}\b", text) for n in names):
+    if not names_ok(c, text):
         return False, f"does not name {names[0]}"
     if c.kind in ("setpoint_changed", "timer_changed", "parameter_changed", "value_changed", "io_remapped"):
         have = _values(text)
@@ -86,6 +107,9 @@ def check(c: Change, text: str) -> tuple[bool, str]:
         return False, "calls a removal an addition"
     if c.kind == "contact_inverted" and not INVERT.search(text):
         return False, "does not say the contact was inverted"
+    why = effect_ok(c, text)
+    if why:
+        return False, why
     if c.severity in ("critical", "high") and HARMLESS.search(text):
         return False, "calls a high or critical change harmless"
     return True, ""

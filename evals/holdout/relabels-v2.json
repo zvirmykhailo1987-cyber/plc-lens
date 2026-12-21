@@ -1,0 +1,7 @@
+{
+ "about": "Severity labels changed by the rule decisions of docs/DECISIONS.md (rules v2). The labels in pairs.json and the first run stay as they were; scoring with --labels v2 applies only these edits.",
+ "edits": [
+  {"pair": "boiler-v1-v2", "kind": "setpoint_changed", "path": "var:HiLimitTempSP", "from": "high", "to": "critical", "decision": "R1"},
+  {"pair": "boiler-v1-v2", "kind": "timer_changed", "path": "pou:BMS_Seq/timer:T_Purge", "from": "medium", "to": "high", "decision": "R2"}
+ ]
+}

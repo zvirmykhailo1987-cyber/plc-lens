@@ -177,25 +177,59 @@ def test_template_notes_pass_the_gate_and_are_faithful(project: str, old: str, n
 
 
 def test_model_notes_map_ids_and_repair_citations() -> None:
+    from plclens.faithful import subject
+
     o, n = sample("pump_station", "v2"), sample("pump_station", "v3")
     changes = diff(o, n)
     first = changes[0]
-    bad = {"notes": [{"change": "C1", "text": "x was changed", "cites": ["C1"]}]}
-    good_cite = first.path if first.path in llm.change_facts(first, n, o) else next(iter(llm.change_facts(first, n, o)))
+    name = subject(first)[0]
+    facts = llm.change_facts(first, n, o)
+    assert f"Exact names: {name}" in facts[first.path]
+    bad = {"notes": [{"change": "C1", "names": [name], "text": f"{name} was changed", "cites": ["C1"]}]}
     good = {
         "notes": [
-            {"change": "C1", "text": "It changed.", "cites": [good_cite]},
-            {"change": "C9", "text": "zzz", "cites": [good_cite]},
+            {"change": "C1", "names": [name], "text": f"{name} changed.", "cites": [first.path]},
+            {"change": "C9", "names": [name], "text": "zzz", "cites": [first.path]},
         ]
     }
     f = Fake([bad, good])
     g = explain_changes(f, n, changes, old=o)
     assert len(f.asked) == 2
     assert "not paths of the facts" in f.asked[1]["history"][-1]["content"]
-    assert g.stats.repairs == 1
-    kept_or_dropped = g.kept + g.dropped
-    assert any(k.get("change") == first.id for k in kept_or_dropped)
+    assert name in json.dumps(f.asked[0]["schema"])  # the names enum
+    assert any(k.get("change") == first.id for k in g.kept)
     assert any("not one of the changes" in d["why"] for d in g.dropped)
+
+
+def test_exact_name_comes_from_the_checked_field() -> None:
+    from plclens.faithful import subject
+
+    o, n = sample("pump_station", "v2"), sample("pump_station", "v3")
+    changes = diff(o, n)
+    first = changes[0]
+    name = subject(first)[0]
+    other = subject(changes[1])[0]
+    vague = {"notes": [{"change": "C1", "names": [name], "text": "The overload check was taken out.", "cites": [first.path]}]}
+    g = explain_changes(Fake([vague]), n, changes, old=o)
+    assert g.kept[0]["text"] == f"{name}: The overload check was taken out."
+    wrong = {"notes": [{"change": "C1", "names": [other], "text": "The overload check was taken out.", "cites": [first.path]}]}
+    f = Fake([wrong, wrong])
+    g2 = explain_changes(f, n, changes, old=o)
+    assert "`names` must be" in f.asked[1]["history"][-1]["content"]
+    assert [d["why"] for d in g2.dropped] == ["does not name the element exactly"]
+
+
+def test_effect_gate_catches_the_wrong_consequence() -> None:
+    o, n = sample("conveyor", "v3"), sample("conveyor", "v4")
+    c = next(x for x in diff(o, n) if x.path == "var:MinSpeed_Hz")
+    assert c.detail["effect"] == "later"
+    assert "acts LATER" in llm.change_facts(c, n, o)[c.path]
+    from plclens.faithful import check, effect_ok
+
+    wrong = "MinSpeed_Hz went from 8 to 5: belts may stop prematurely."
+    right = "MinSpeed_Hz lowered from 8 to 5: a slipping belt is now detected later."
+    assert effect_ok(c, wrong) and not check(c, wrong)[0]
+    assert effect_ok(c, right) is None and check(c, right)[0]
 
 
 def test_no_changes_no_call() -> None:

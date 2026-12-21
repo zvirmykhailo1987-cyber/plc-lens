@@ -43,7 +43,7 @@ An `ELSIF c` branch has the guard `NOT <earlier conditions> AND c`; `ELSE` has `
 
 * **Protection names**: the variable name, lower-cased with underscores removed, contains `estop`, `emergency`,
   `trip`, `interlock`, `hihi`, `lolo`, `overload`, `overtemp`, `overpress`, `fault`, `permit`, `safety`, `guard`,
-  `dryrun`, `protect`, `pullcord`, `lightcurtain`, `door`, `warn` or `prestart`; or starts with `lsl`, `lsh`, `psl`,
+  `dryrun`, `protect`, `pullcord`, `lightcurtain`, `door`, `warn`, `prestart` or `purge` (rules v2, decision R2); or starts with `lsl`, `lsh`, `psl`,
   `psh`, `tsl` or `tsh`; or the raw lower-cased name ends with `_ol`; or the variable has the role `protection`
   (see `FORMAT.md`).
 * **Trip names** (a subset: TRUE means *unsafe*): contains `trip`, `fault`, `hihi`, `lolo`, `overload`, `overtemp`,
@@ -80,6 +80,7 @@ Two versions are compared after renames are applied (a renamed tag is not also r
 | `parameter_changed` | `param:` | another constant FB input changed | high if the instance is protection-related, else medium |
 | `logic_changed` | out | anything else in the rules of an out: a term changed in another way, rules added or removed with terms on both sides and none in common, a rewritten expression | **high** if a changed term contains a protection name, else medium. At most one per out |
 | `output_added` / `output_removed` | out | a target is driven where it was not / no longer driven | medium / high |
+| `transition_added` / `transition_removed` | `transition:A->B` | an SFC transition between two steps that exist in both versions (rules v2, decision R8) | medium / **critical** if the removed condition had a protection term, else high |
 | `io_remapped` | var | the `%I`/`%Q` address changed | high |
 | `io_added` / `io_removed` | var | an I/O variable appeared / disappeared | low / high |
 | `tag_renamed` | new var path | a variable disappeared and another appeared in the same scope with the same type and the same address (or, without an address, the same type, initial value and non-empty documentation) | low |
@@ -105,6 +106,9 @@ For each place the setpoint is used in a comparison:
   when FALSE* in a permissive one (an odd number of `NOT`s swaps the two);
 * the new value *loosens* the protection if it makes a comparison that is protective when TRUE harder to become
   TRUE, or one that is protective when FALSE easier to become TRUE (`PV > SP`: raising `SP` makes it harder).
+
+*Latched trips* (rules v2, decision R1): when an out has a `set` rule whose guard uses the setpoint, its `reset`
+rules are the release condition and are not counted.
 
 A setpoint is protection-related if the variable is (for a `var:` change) or if the term has a protection-name
 variable or the target is protection-related (for a literal in a term).

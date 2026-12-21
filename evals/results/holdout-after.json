@@ -20,12 +20,12 @@
   ]
  },
  "severity_accuracy": {
-  "k": 69,
+  "k": 67,
   "n": 69,
-  "value": 1.0,
+  "value": 0.971,
   "wilson95": [
-   0.9473,
-   1.0
+   0.9003,
+   0.992
   ]
  },
  "critical_recall": {
@@ -117,7 +117,7 @@
   "setpoint_changed": {
    "expected": 12,
    "matched": 12,
-   "sev_ok": 12
+   "sev_ok": 11
   },
   "step_added": {
    "expected": 1,
@@ -147,7 +147,7 @@
   "timer_changed": {
    "expected": 6,
    "matched": 6,
-   "sev_ok": 6
+   "sev_ok": 5
   },
   "trip_added": {
    "expected": 1,
@@ -208,7 +208,20 @@
    "matched": 4,
    "missed": [],
    "extra": [],
-   "severity_mismatch": [],
+   "severity_mismatch": [
+    {
+     "kind": "setpoint_changed",
+     "path": "var:HiLimitTempSP",
+     "expected": "high",
+     "got": "critical"
+    },
+    {
+     "kind": "timer_changed",
+     "path": "pou:BMS_Seq/timer:T_Purge",
+     "expected": "medium",
+     "got": "high"
+    }
+   ],
    "xml_lines_changed": 10
   },
   {

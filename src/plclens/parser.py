@@ -13,6 +13,8 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from defusedxml import DTDForbidden, EntitiesForbidden, ExternalReferenceForbidden
+from defusedxml import ElementTree as DefusedET
 from lxml import etree
 
 from .expr import Call, Const, Node, Var, make_and, make_cmp, make_not, make_or, make_xor, normalize_literal
@@ -92,12 +94,60 @@ def parse_file(path: str | Path) -> Project:
     return parse_bytes(Path(path).read_bytes(), source=str(path))
 
 
+MAX_BYTES = 5_000_000
+MAX_DEPTH = 200
+
+
+def _screen(data: bytes, source: str) -> None:
+    """Refuse hostile or oversized input before lxml sees it.
+
+    A PLCopen file never needs a DTD, so any DOCTYPE is refused (no XXE, no entity expansion, no external DTD),
+    checked by defusedxml's own parser. Size and nesting depth are capped.
+    """
+    if not data or not data.strip():
+        raise ParseError(f"{source}: the file is empty")
+    if len(data) > MAX_BYTES:
+        raise ParseError(f"{source}: the file is {len(data):,} bytes; the limit is {MAX_BYTES:,}")
+    try:
+        DefusedET.fromstring(data, forbid_dtd=True, forbid_entities=True, forbid_external=True)
+    except (DTDForbidden, EntitiesForbidden, ExternalReferenceForbidden) as e:
+        raise ParseError(f"{source}: refused, the file declares a DTD or entities ({type(e).__name__})") from e
+    except (DefusedET.ParseError, LookupError, ValueError) as e:  # LookupError: an encoding Python does not know
+        raise ParseError(f"{source}: not well-formed XML: {e}") from e
+
+
+def _depth(el: El, limit: int) -> int:
+    best, stack = 0, [(el, 1)]
+    while stack:
+        node, d = stack.pop()
+        if d > limit:
+            return d
+        best = max(best, d)
+        stack.extend((k, d + 1) for k in node)
+    return best
+
+
 def parse_bytes(data: bytes, source: str = "<upload>") -> Project:
-    parser = etree.XMLParser(resolve_entities=False, no_network=True, huge_tree=False, remove_comments=True)
+    """Parse one PLCopen XML file. Every problem with the input is a ParseError, never another exception."""
+    _screen(data, source)
+    parser = etree.XMLParser(
+        resolve_entities=False, no_network=True, huge_tree=False, remove_comments=True, load_dtd=False, dtd_validation=False
+    )
     try:
         root = etree.fromstring(data, parser=parser)
-    except etree.XMLSyntaxError as e:
+    except (etree.XMLSyntaxError, ValueError, LookupError) as e:
         raise ParseError(f"{source}: not well-formed XML: {e}") from e
+    if _depth(root, MAX_DEPTH) > MAX_DEPTH:
+        raise ParseError(f"{source}: elements are nested more than {MAX_DEPTH} deep")
+    try:
+        return _parse_root(root, source)
+    except ParseError:
+        raise
+    except Exception as e:  # a structure the reader does not expect: say so, never crash the caller
+        raise ParseError(f"{source}: the file has a structure plc-lens cannot read ({type(e).__name__}: {e})") from e
+
+
+def _parse_root(root: El, source: str) -> Project:
     if _ln(root) != "project":
         raise ParseError(f"{source}: the root element is <{_ln(root)}>, a PLCopen file starts with <project>")
     header = _kid(root, "contentHeader")

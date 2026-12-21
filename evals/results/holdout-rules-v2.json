@@ -1,0 +1,286 @@
+{
+ "set": "holdout",
+ "pairs": 11,
+ "diff_recall": {
+  "k": 69,
+  "n": 69,
+  "value": 1.0,
+  "wilson95": [
+   0.9473,
+   1.0
+  ]
+ },
+ "diff_precision": {
+  "k": 69,
+  "n": 69,
+  "value": 1.0,
+  "wilson95": [
+   0.9473,
+   1.0
+  ]
+ },
+ "severity_accuracy": {
+  "k": 69,
+  "n": 69,
+  "value": 1.0,
+  "wilson95": [
+   0.9473,
+   1.0
+  ]
+ },
+ "critical_recall": {
+  "k": 11,
+  "n": 11,
+  "value": 1.0,
+  "wilson95": [
+   0.7412,
+   1.0
+  ]
+ },
+ "xml_lines_changed": 1212,
+ "by_kind": {
+  "alarm_added": {
+   "expected": 1,
+   "matched": 1,
+   "sev_ok": 1
+  },
+  "alarm_changed": {
+   "expected": 3,
+   "matched": 3,
+   "sev_ok": 3
+  },
+  "alarm_removed": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "contact_inverted": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "interlock_added": {
+   "expected": 3,
+   "matched": 3,
+   "sev_ok": 3
+  },
+  "interlock_removed": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "io_added": {
+   "expected": 3,
+   "matched": 3,
+   "sev_ok": 3
+  },
+  "io_remapped": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "io_removed": {
+   "expected": 4,
+   "matched": 4,
+   "sev_ok": 4
+  },
+  "logic_changed": {
+   "expected": 3,
+   "matched": 3,
+   "sev_ok": 3
+  },
+  "output_added": {
+   "expected": 1,
+   "matched": 1,
+   "sev_ok": 1
+  },
+  "output_removed": {
+   "expected": 1,
+   "matched": 1,
+   "sev_ok": 1
+  },
+  "parameter_changed": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "pou_added": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "pou_removed": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "setpoint_changed": {
+   "expected": 12,
+   "matched": 12,
+   "sev_ok": 12
+  },
+  "step_added": {
+   "expected": 1,
+   "matched": 1,
+   "sev_ok": 1
+  },
+  "step_changed": {
+   "expected": 1,
+   "matched": 1,
+   "sev_ok": 1
+  },
+  "step_removed": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "tag_renamed": {
+   "expected": 3,
+   "matched": 3,
+   "sev_ok": 3
+  },
+  "task_changed": {
+   "expected": 4,
+   "matched": 4,
+   "sev_ok": 4
+  },
+  "timer_changed": {
+   "expected": 6,
+   "matched": 6,
+   "sev_ok": 6
+  },
+  "trip_added": {
+   "expected": 1,
+   "matched": 1,
+   "sev_ok": 1
+  },
+  "trip_removed": {
+   "expected": 4,
+   "matched": 4,
+   "sev_ok": 4
+  },
+  "type_changed": {
+   "expected": 1,
+   "matched": 1,
+   "sev_ok": 1
+  },
+  "value_changed": {
+   "expected": 1,
+   "matched": 1,
+   "sev_ok": 1
+  }
+ },
+ "rows": [
+  {
+   "id": "compressor-v1-v2",
+   "expected": 7,
+   "detected": 7,
+   "matched": 7,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 18
+  },
+  {
+   "id": "compressor-v2-v3",
+   "expected": 5,
+   "detected": 5,
+   "matched": 5,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 11
+  },
+  {
+   "id": "compressor-v3-v4",
+   "expected": 6,
+   "detected": 6,
+   "matched": 6,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 24
+  },
+  {
+   "id": "boiler-v1-v2",
+   "expected": 4,
+   "detected": 4,
+   "matched": 4,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 10
+  },
+  {
+   "id": "boiler-v2-v3",
+   "expected": 5,
+   "detected": 5,
+   "matched": 5,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 463
+  },
+  {
+   "id": "boiler-v3-v4",
+   "expected": 8,
+   "detected": 8,
+   "matched": 8,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 32
+  },
+  {
+   "id": "mixer-v1-v2",
+   "expected": 4,
+   "detected": 4,
+   "matched": 4,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 12
+  },
+  {
+   "id": "mixer-v2-v3",
+   "expected": 6,
+   "detected": 6,
+   "matched": 6,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 139
+  },
+  {
+   "id": "mixer-v3-v4",
+   "expected": 7,
+   "detected": 7,
+   "matched": 7,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 157
+  },
+  {
+   "id": "mixer-v4-v5",
+   "expected": 6,
+   "detected": 6,
+   "matched": 6,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 72
+  },
+  {
+   "id": "mixer-v2-v4",
+   "expected": 11,
+   "detected": 11,
+   "matched": 11,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 274
+  }
+ ],
+ "labels": "v2"
+}

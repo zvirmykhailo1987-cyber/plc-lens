@@ -48,8 +48,22 @@ def _xml_lines_changed(a: Path, b: Path) -> int:
     return sum(1 for d in difflib.unified_diff(la, lb, lineterm="", n=0) if d[:1] in "+-" and d[:3] not in ("+++", "---"))
 
 
-def score_rules(set_name: str) -> dict[str, Any]:
-    spec = json.loads(SETS[set_name].read_text(encoding="utf-8"))
+def labels(set_name: str, version: str = "v1") -> dict[str, Any]:
+    """The labelled pairs. v2 applies the severity edits of the rule decisions (docs/DECISIONS.md), each listed."""
+    spec: dict[str, Any] = json.loads(SETS[set_name].read_text(encoding="utf-8"))
+    rel = SETS[set_name].parent / "relabels-v2.json"
+    if version == "v2" and rel.exists():
+        for ed in json.loads(rel.read_text(encoding="utf-8"))["edits"]:
+            pair = next(p for p in spec["pairs"] if p["id"] == ed["pair"])
+            exp = next(e for e in pair["expected"] if e["kind"] == ed["kind"] and e["path"] == ed["path"])
+            if exp["severity"] != ed["from"]:
+                raise ValueError(f"relabel {ed} does not match the label {exp['severity']}")
+            exp["severity"] = ed["to"]
+    return spec
+
+
+def score_rules(set_name: str, version: str = "v1") -> dict[str, Any]:
+    spec = labels(set_name, version)
     pdir = PROJECT_DIRS[set_name]
     rows = []
     tot = {"expected": 0, "detected": 0, "matched": 0, "sev_ok": 0, "crit": 0, "crit_found": 0}
@@ -166,6 +180,8 @@ def score_model(set_name: str, model: str) -> dict[str, Any]:
         }
     out["change_notes"]["faithfulness"] = ratio(notes["faithful"], notes["kept_notes"])
     out["change_notes"]["coverage"] = ratio(notes["with_kept_note"], notes["changes"])
+    # the number an engineer feels: changes that end up with a faithful note in front of them
+    out["change_notes"]["faithful_of_all_changes"] = ratio(notes["faithful"], notes["changes"])
     out["dropped_by_reason"] = dict(sorted(drops.items(), key=lambda kv: -kv[1]))
     out["unfaithful"] = unfaithful
     if isinstance(client, Cassette):
@@ -204,14 +220,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out")
     ap.add_argument("--verify", action="store_true", help="fail if the result differs from the file at --out")
     ap.add_argument("--first-run", action="store_true", help="the one blind run of the held-out set")
+    ap.add_argument(
+        "--second-run", action="store_true", help="the held-out run after the dev-set changes; written once, like the first"
+    )
+    ap.add_argument("--labels", choices=["v1", "v2"], default="v1", help="v2: severity labels after the rule decisions")
     a = ap.parse_args(argv)
-    result = score_model(a.set, a.model) if a.model else score_rules(a.set)
+    result = score_model(a.set, a.model) if a.model else score_rules(a.set, a.labels)
+    if a.labels == "v2":
+        result["labels"] = "v2"
     text = dump(result)
-    if a.first_run:
+    if a.first_run or a.second_run:
         if a.set != "holdout":
-            print("--first-run is for the held-out set", file=sys.stderr)
+            print("--first-run and --second-run are for the held-out set", file=sys.stderr)
             return 2
-        folder = ROOT / "evals" / "holdout" / "first_run"
+        folder = ROOT / "evals" / "holdout" / ("first_run" if a.first_run else "second_run")
         name = "holdout-model.json" if a.model else "holdout.json"
         f = folder / name
         if f.exists():
@@ -219,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         folder.mkdir(parents=True, exist_ok=True)
         f.write_text(text, encoding="utf-8", newline="\n")
-        sums = folder / "FIRST_RUN.sha256"
+        sums = folder / ("FIRST_RUN.sha256" if a.first_run else "SECOND_RUN.sha256")
         lines = sums.read_text(encoding="utf-8").splitlines() if sums.exists() else []
         lines.append(f"{hashlib.sha256(text.encode('utf-8')).hexdigest()}  {name}")
         sums.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

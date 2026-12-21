@@ -263,7 +263,12 @@ class _Diff:
         uses_at: list[str] = []
         if a is not None and b is not None:
             for _, o in self.new.all_outs():
+                # Decision R1 (docs/DECISIONS.md): in a latched trip, the reset guard is the release condition, not the
+                # protective function; when the set guard uses the setpoint too, only the set side decides direction.
+                latched_on_sp = any(r.kind == "set" and r.guard is not None and setpoint_uses(r.guard, nv.name) for r in o.rules)
                 for r in o.rules:
+                    if r.kind == "reset" and latched_on_sp:
+                        continue
                     trip = r.kind == "reset" or self.cls.trip_sense(o.target)
                     for node in (r.guard, r.value):
                         if node is None:
@@ -289,7 +294,13 @@ class _Diff:
             str(nv.initial),
             why,
             evidence=[nv.path, *uses_at],
-            detail={"loosens": all_loosen, "related": related},
+            detail={
+                "loosens": all_loosen,
+                "related": related,
+                # what the protection does after the change, when every use agrees (used to check explanations)
+                **({"effect": "later"} if related and all_loosen else {}),
+                **({"effect": "earlier"} if related and results and all(x is False for x in results) else {}),
+            },
         )
 
     # POUs
@@ -354,11 +365,35 @@ class _Diff:
             if oo is None and no is not None:
                 if base_name(no.target) in self.reported_vars or skipped(no, new_steps, skip_new):
                     continue
-                self.add("output_added", path, "medium", "", _rules_text(no), "logic that did not exist", evidence=[path])
+                if no.target.startswith("transition:"):  # Decision R8: a new path between existing steps
+                    self.add(
+                        "transition_added", path, "medium", "", _rules_text(no), "a new path in the sequence", evidence=[path]
+                    )
+                else:
+                    self.add("output_added", path, "medium", "", _rules_text(no), "logic that did not exist", evidence=[path])
             elif no is None and oo is not None:
                 if base_name(oo.target) in self.reported_vars or skipped(oo, gone_steps, skip_old):
                     continue
-                self.add("output_removed", path, "high", _rules_text(oo), "", "this target is no longer driven")
+                if oo.target.startswith("transition:"):
+                    prot = any(
+                        self.cls.protection_term(t)
+                        for r in oo.rules
+                        for n in (r.guard, r.value)
+                        if n is not None
+                        for t in split(n, False)
+                    )
+                    self.add(
+                        "transition_removed",
+                        path,
+                        "critical" if prot else "high",
+                        _rules_text(oo),
+                        "",
+                        "a path out of a step removed; its condition held a protection signal"
+                        if prot
+                        else "a path in the sequence removed",
+                    )
+                else:
+                    self.add("output_removed", path, "high", _rules_text(oo), "", "this target is no longer driven")
             elif oo is not None and no is not None:
                 self.out(oo, no)
 
@@ -476,6 +511,7 @@ class _Diff:
                                 "dedupe": f"{out.path}|{old_lit}|{new_lit}",
                                 "term_before": pretty(r),
                                 "term_after": pretty(a),
+                                **({"effect": "later" if lo else "earlier"} if related and lo is not None else {}),
                             },
                         )
                 else:

@@ -31,6 +31,7 @@ PROTECTION_WORDS = (
     "door",
     "warn",
     "prestart",
+    "purge",  # Decision R2: burner pre-purge is a safety function (EN 746-2, NFPA 85)
 )
 PROTECTION_PREFIXES = ("lsl", "lsh", "psl", "psh", "tsl", "tsh")
 TRIP_WORDS = ("trip", "fault", "hihi", "lolo", "overload", "overtemp", "overpress", "dryrun")
