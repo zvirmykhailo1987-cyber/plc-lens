@@ -20,6 +20,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .diff import Change, diff
@@ -37,6 +38,8 @@ MAX_UPLOAD = 2_000_000
 
 app = FastAPI(title="plc-lens", docs_url=None, redoc_url=None)
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+# a long path may wrap after a separator, never inside a tag name (and copies without invisible characters)
+templates.env.filters["breakable"] = lambda p: Markup("/<wbr>".join(escape(x) for x in str(p).split("/")))
 app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
 
 TITLES = {

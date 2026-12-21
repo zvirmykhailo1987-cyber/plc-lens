@@ -45,7 +45,8 @@ kbd{font:600 11px/1 var(--f-mono);border:1px solid var(--line-strong);border-bot
 .change[hidden]{display:none}
 .body{padding:1.05rem 1.25rem 1.1rem 1.4rem;min-width:0}
 .line1{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
-.kind{font-weight:650;font-size:var(--t-m);text-transform:capitalize}
+.kind{font-weight:650;font-size:var(--t-m)}
+.kind::first-letter{text-transform:uppercase}
 .path{display:block;margin:.4rem 0 .7rem;font-size:var(--t-xs);color:var(--sub);background:none;border:0;padding:0}
 .ba{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.5rem;align-items:stretch;margin:0 0 .65rem}
 .ba div{border:1px solid var(--line);border-radius:var(--r-s);padding:.45rem .6rem;min-width:0;background:var(--soft)}
@@ -147,7 +148,7 @@ details p{margin:.35rem 0 0}
 <article class="change {{ c.severity }}" id="c-{{ r.id }}" data-sev="{{ c.severity }}" tabindex="-1" aria-labelledby="k-{{ r.id }}">
   <div class="body">
     <div class="line1"><span class="sev {{ c.severity }}">{{ c.severity }}</span><h3 class="kind" id="k-{{ r.id }}">{{ c.kind.replace("_", " ") }}</h3></div>
-    <code class="path">{{ c.path }}</code>
+    <code class="path">{{ c.path|breakable }}</code>
     <div class="ba">
       <div><small>Before</small><span>{{ c.before or "—" }}</span></div>
       <svg class="ic arrow" aria-hidden="true"><use href="#i-dali"/></svg>

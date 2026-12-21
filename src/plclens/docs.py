@@ -128,7 +128,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{border-bottom:1px solid var(--line);padding:.6rem .75rem;text-align:left;vertical-align:top}
 tbody tr:last-child td{border-bottom:0}
 th{font:600 12px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:#4f5761;background:var(--soft);border-bottom-color:var(--line-strong)}
-td{overflow-wrap:anywhere}
+td{overflow-wrap:break-word}
 tbody tr{transition:background-color 160ms cubic-bezier(.2,0,0,1)}tbody tr:hover{background:#fafbfc}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 code{font:12.5px/1.45 var(--mono);color:var(--ink-2);background:var(--soft);border:1px solid var(--line);padding:.05em .35em;border-radius:4px}
@@ -140,7 +140,8 @@ padding:.34rem .5rem;border-radius:999px;border:1px solid transparent;white-spac
 .sev.medium{background:#eef0f3;color:var(--ink-2)}.sev.medium::before{border-radius:50%}
 .sev.low{background:#fff;color:var(--sub);border-color:var(--line-strong)}.sev.low::before{background:transparent;border:1.5px solid currentColor;border-radius:50%}
 .box{width:16px;height:16px;border:1.5px solid var(--ink-2);display:inline-block;border-radius:3px;vertical-align:-3px}
-.v-confirmed{font-weight:650}.v-wrong{font-weight:650;color:var(--alarm-ink)}
+.v-confirmed{font-weight:650;white-space:nowrap}.v-wrong{font-weight:650;color:var(--alarm-ink);white-space:nowrap}
+td code{overflow-wrap:normal;word-break:normal;display:inline-block;max-width:100%}
 .none{color:var(--sub);font-style:italic}
 @media (max-width:720px){
 main{padding:1.4rem 1rem 2rem}
@@ -153,6 +154,11 @@ td[data-label=""]::before{content:none}td[data-label=""]{display:block}}
 """
 
 
+def _path(p: str) -> str:
+    """A path that may break after each separator, never inside a name."""
+    return html.escape(p).replace("/", "/<wbr>").replace(",", ",<wbr>")
+
+
 def _html_table(rows: list[dict[str, str]], cols: list[str], code: tuple[str, ...] = ("path",)) -> str:
     if not rows:
         return "<p class=none data-state=empty>None in this version.</p>"
@@ -163,7 +169,11 @@ def _html_table(rows: list[dict[str, str]], cols: list[str], code: tuple[str, ..
         for c in cols:
             v = html.escape(str(r.get(c, "")))
             lab = html.escape(c)
-            cells += f"<td data-label='{lab}'><code>{v}</code></td>" if c in code else f"<td data-label='{lab}'>{v}</td>"
+            cells += (
+                f"<td data-label='{lab}'><code>{_path(str(r.get(c, '')))}</code></td>"
+                if c in code
+                else f"<td data-label='{lab}'>{v}</td>"
+            )
         body += f"<tr>{cells}</tr>"
     return f"<div class=wrap><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
 
@@ -238,7 +248,7 @@ def checklist_html(old: Project, new: Project, changes: list[Change], reviews: d
         rows += (
             f"<tr><td data-label=''><span class=box aria-hidden=true></span></td><td data-label='#'>{i}</td>"
             f"<td data-label='severity'><span class='sev {c.severity}'>{c.severity}</span></td>"
-            f"<td data-label='change'><b>{html.escape(c.kind.replace('_', ' '))}</b><br><code>{html.escape(c.path)}</code></td>"
+            f"<td data-label='change'><b>{html.escape(c.kind.replace('_', ' '))}</b><br><code>{_path(c.path)}</code></td>"
             f"<td data-label='before / after'>{html.escape(c.before or '-')} &rarr; {html.escape(c.after or '-')}"
             f"<br><span class=sub>{html.escape(c.reason)}</span></td>"
             f"<td data-label='test on site'>{html.escape(test_step(c))}</td>"
