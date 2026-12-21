@@ -109,28 +109,63 @@ def _md_table(rows: list[dict[str, str]], cols: list[str]) -> str:
 
 
 CSS = """
-body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2328;background:#fff;margin:2rem auto;max-width:1100px;padding:0 1rem}
-h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.1rem;margin:2rem 0 .5rem;border-bottom:1px solid #d0d7de;padding-bottom:.25rem}
-.sub{color:#59636e}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #e5e8eb;padding:.4rem .5rem;text-align:left;vertical-align:top}
-th{background:#f6f8fa;font-weight:600}code{font:13px ui-monospace,SFMono-Regular,Consolas,monospace;color:#0b5cad}
-.sev{display:inline-block;padding:0 .45rem;border-radius:3px;font-size:12px;font-weight:600;text-transform:uppercase;color:#fff}
-.critical{background:#b3261e}.high{background:#c2410c}.medium{background:#6b7280}.low{background:#9ca3af}
-.box{width:1rem;height:1rem;border:1.5px solid #59636e;display:inline-block;border-radius:2px}
+@font-face{font-family:Geist;src:url(/static/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/static/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--ink:#1b1f24;--ink-2:#454c55;--sub:#5b636d;--line:rgba(27,31,36,.12);--line-strong:rgba(27,31,36,.22);--soft:#f6f7f9;
+--alarm:#b3261e;--alarm-ink:#8c1d18;--alarm-soft:#fdf0ef;--accent:#0b5cad;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{font:15px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;margin:0;
+-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:2.2rem 1.5rem 3rem}
+.eyebrow{font:600 12.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#6b7480;margin:0 0 .5rem}
+h1{font-size:clamp(22px,2.2vw + 12px,29px);line-height:1.18;letter-spacing:-.022em;font-weight:680;margin:0 0 .4rem}
+h2{font-size:18.75px;letter-spacing:-.012em;font-weight:650;margin:2.2rem 0 .7rem;display:flex;align-items:baseline;gap:.6rem}
+h2 small{font:500 13px var(--mono);color:var(--sub)}
+.sub{color:var(--sub)}
+.wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 4px 10px -2px rgba(16,18,27,.08),0 2px 4px -2px rgba(16,18,27,.05);
+background:linear-gradient(180deg,#fff,#fcfcfd)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:.6rem .75rem;text-align:left;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+th{font:600 12px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:#4f5761;background:var(--soft);border-bottom-color:var(--line-strong)}
+td{overflow-wrap:anywhere}
+tbody tr{transition:background-color 160ms cubic-bezier(.2,0,0,1)}tbody tr:hover{background:#fafbfc}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font:12.5px/1.45 var(--mono);color:var(--ink-2);background:var(--soft);border:1px solid var(--line);padding:.05em .35em;border-radius:4px}
+.sev{display:inline-flex;align-items:center;gap:.35rem;font:650 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+padding:.34rem .5rem;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.sev::before{content:"";width:7px;height:7px;border-radius:2px;background:currentColor}
+.sev.critical{background:var(--alarm);color:#fff}.sev.critical::before{transform:rotate(45deg)}
+.sev.high{background:var(--alarm-soft);color:var(--alarm-ink);border-color:rgba(179,38,30,.35)}
+.sev.medium{background:#eef0f3;color:var(--ink-2)}.sev.medium::before{border-radius:50%}
+.sev.low{background:#fff;color:var(--sub);border-color:var(--line-strong)}.sev.low::before{background:transparent;border:1.5px solid currentColor;border-radius:50%}
+.box{width:16px;height:16px;border:1.5px solid var(--ink-2);display:inline-block;border-radius:3px;vertical-align:-3px}
+.v-confirmed{font-weight:650}.v-wrong{font-weight:650;color:var(--alarm-ink)}
+.none{color:var(--sub);font-style:italic}
+@media (max-width:720px){
+main{padding:1.4rem 1rem 2rem}
+table,tbody,tr,td{display:block;width:100%}thead{display:none}
+tr{border-bottom:1px solid var(--line-strong);padding:.5rem 0}tbody tr:last-child{border-bottom:0}
+td{border:0;padding:.3rem .9rem;display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:.6rem}
+td::before{content:attr(data-label);font:600 11px/1.6 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:#4f5761}
+td[data-label=""]::before{content:none}td[data-label=""]{display:block}}
+@media print{.wrap{box-shadow:none;border-color:#bbb}body{font-size:12px}main{padding:0}}
 """
 
 
 def _html_table(rows: list[dict[str, str]], cols: list[str], code: tuple[str, ...] = ("path",)) -> str:
     if not rows:
-        return "<p class=sub>none</p>"
-    head = "".join(f"<th>{html.escape(c)}</th>" for c in cols)
+        return "<p class=none data-state=empty>None in this version.</p>"
+    head = "".join(f"<th scope=col>{html.escape(c)}</th>" for c in cols)
     body = ""
     for r in rows:
         cells = ""
         for c in cols:
             v = html.escape(str(r.get(c, "")))
-            cells += f"<td><code>{v}</code></td>" if c in code else f"<td>{v}</td>"
+            lab = html.escape(c)
+            cells += f"<td data-label='{lab}'><code>{v}</code></td>" if c in code else f"<td data-label='{lab}'>{v}</td>"
         body += f"<tr>{cells}</tr>"
-    return f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
+    return f"<div class=wrap><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
 
 
 def project_markdown(p: Project) -> str:
@@ -143,13 +178,16 @@ def project_markdown(p: Project) -> str:
 
 
 def project_html(p: Project) -> str:
+    io, al, il = io_rows(p), alarm_rows(p), interlock_rows(p)
     return (
-        f"<!doctype html><html lang=en><meta charset=utf-8><title>{html.escape(p.name)} v{html.escape(p.version)}</title>"
-        f"<style>{CSS}</style><h1>{html.escape(p.name)}, version {html.escape(p.version)}</h1>"
-        "<p class=sub>Generated by plc-lens from the PLCopen XML file. Every row cites its path.</p>"
-        f"<h2>I/O list</h2>{_html_table(io_rows(p), ['address', 'tag', 'type', 'direction', 'description', 'path'])}"
-        f"<h2>Alarm list</h2>{_html_table(alarm_rows(p), ['tag', 'priority', 'message', 'condition', 'path'])}"
-        f"<h2>Interlocks and trips</h2>{_html_table(interlock_rows(p), ['target', 'kind', 'condition', 'path'])}</html>"
+        f"<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width, initial-scale=1'>"
+        f"<title>{html.escape(p.name)} v{html.escape(p.version)} · plc-lens</title><style>{CSS}</style></head><body><main>"
+        f"<p class=eyebrow>Generated documentation · version {html.escape(p.version)}</p><h1>{html.escape(p.name)}</h1>"
+        "<p class=sub>Built by plc-lens from the PLCopen XML file. Every row cites its path in the program.</p>"
+        f"<h2>I/O list <small>{len(io)}</small></h2>{_html_table(io, ['address', 'tag', 'type', 'direction', 'description', 'path'])}"
+        f"<h2>Alarm list <small>{len(al)}</small></h2>{_html_table(al, ['tag', 'priority', 'message', 'condition', 'path'])}"
+        f"<h2>Interlocks and trips <small>{len(il)}</small></h2>{_html_table(il, ['target', 'kind', 'condition', 'path'])}"
+        "</main></body></html>"
     )
 
 
@@ -191,18 +229,34 @@ def checklist_markdown(old: Project, new: Project, changes: list[Change], review
 
 def checklist_html(old: Project, new: Project, changes: list[Change], reviews: dict[str, dict[str, Any]]) -> str:
     rows = ""
+    done = 0
     for i, c in enumerate(sorted(changes, key=lambda c: RANK[c.severity]), 1):
         rv = reviews.get(c.id, {})
+        verdict = str(rv.get("verdict", ""))
+        done += bool(verdict)
+        who = f"<br><span class=sub>{html.escape(str(rv.get('who') or 'reviewer'))}</span>" if verdict else ""
         rows += (
-            f"<tr><td><span class=box></span></td><td>{i}</td><td><span class='sev {c.severity}'>{c.severity}</span></td>"
-            f"<td><b>{html.escape(c.kind)}</b><br><code>{html.escape(c.path)}</code></td>"
-            f"<td>{html.escape(c.before or '-')} &rarr; {html.escape(c.after or '-')}<br><span class=sub>{html.escape(c.reason)}</span></td>"
-            f"<td>{html.escape(test_step(c))}</td><td>{html.escape(str(rv.get('verdict', '')))}</td></tr>"
+            f"<tr><td data-label=''><span class=box aria-hidden=true></span></td><td data-label='#'>{i}</td>"
+            f"<td data-label='severity'><span class='sev {c.severity}'>{c.severity}</span></td>"
+            f"<td data-label='change'><b>{html.escape(c.kind.replace('_', ' '))}</b><br><code>{html.escape(c.path)}</code></td>"
+            f"<td data-label='before / after'>{html.escape(c.before or '-')} &rarr; {html.escape(c.after or '-')}"
+            f"<br><span class=sub>{html.escape(c.reason)}</span></td>"
+            f"<td data-label='test on site'>{html.escape(test_step(c))}</td>"
+            f"<td data-label='review'><span class=v-{html.escape(verdict) or 'none'}>{html.escape(verdict) or '—'}</span>{who}</td></tr>"
         )
+    table = (
+        "<div class=wrap><table><thead><tr><th scope=col><span class=box aria-label=done></span></th><th scope=col>#</th>"
+        "<th scope=col>severity</th><th scope=col>change</th><th scope=col>before / after</th><th scope=col>test on site</th>"
+        f"<th scope=col>review</th></tr></thead><tbody>{rows}</tbody></table></div>"
+        if changes
+        else "<p class=none data-state=empty>No change that matters between these versions: nothing to test.</p>"
+    )
     return (
-        f"<!doctype html><html lang=en><meta charset=utf-8><title>Checklist {html.escape(new.name)}</title><style>{CSS}</style>"
-        f"<h1>Change checklist: {html.escape(new.name)} v{html.escape(old.version)} &rarr; v{html.escape(new.version)}</h1>"
-        f"<p class=sub>{len(changes)} changes, most severe first. Severity is decided by rules, not by a model.</p>"
-        "<table><thead><tr><th></th><th>#</th><th>severity</th><th>change</th><th>before &rarr; after</th><th>test on site</th>"
-        f"<th>review</th></tr></thead><tbody>{rows}</tbody></table></html>"
+        f"<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width, initial-scale=1'>"
+        f"<title>Checklist {html.escape(new.name)} · plc-lens</title><style>{CSS}</style></head><body><main>"
+        f"<p class=eyebrow>Commissioning checklist · v{html.escape(old.version)} &rarr; v{html.escape(new.version)}</p>"
+        f"<h1>{html.escape(new.name)}</h1>"
+        f"<p class=sub>{len(changes)} changes, most severe first; {done} reviewed by a person. "
+        "Severity is decided by rules, not by a model. Tick each line after the test on site.</p>"
+        f"{table}</main></body></html>"
     )

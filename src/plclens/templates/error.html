@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ status }} · {{ title }} · plc-lens{% endblock %}
+{% block style %}
+.err{max-width:620px;margin:3rem auto 2rem}
+.err .code{font:600 var(--t-xs)/1 var(--f-mono);letter-spacing:.06em;color:var(--alarm-ink);background:var(--alarm-soft);border:1px solid var(--alarm-line);
+  border-radius:999px;padding:.35rem .6rem;display:inline-block;margin-bottom:1rem}
+.err .detail{font:var(--t-s)/1.5 var(--f-mono);color:var(--ink-2);background:var(--soft);border:1px solid var(--line);border-radius:var(--r-s);padding:.7rem .9rem;overflow-wrap:anywhere}
+.err .actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.4rem}
+{% endblock %}
+{% block state %}error{% endblock %}
+{% block main %}
+<section class="card err" role="alert" aria-labelledby="err-h">
+  <span class="code">Error {{ status }}</span>
+  <h1 id="err-h">{{ title }}</h1>
+  <p class="detail">{{ detail }}</p>
+  {% if status in (413, 422) %}<p class="sub small">plc-lens reads PLCopen XML (TC6 2.01) exports. Files with a DTD or entity declarations are refused on purpose, as is anything over the size limit.</p>{% endif %}
+  <div class="actions"><a class="btn primary" href="/">Back to compare</a><a class="btn ghost" href="javascript:history.back()">Go back</a></div>
+</section>
+{% endblock %}

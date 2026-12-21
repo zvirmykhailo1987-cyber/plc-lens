@@ -32,11 +32,12 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-plclens = ["templates/*.html"]
+plclens = ["templates/*.html", "templates/*.svg", "static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
+markers = ["e2e: browser tests with Playwright (Chromium)"]
 
 [tool.coverage.run]
 branch = true

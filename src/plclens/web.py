@@ -18,7 +18,9 @@ from typing import Annotated, Any
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .diff import Change, diff
 from .docs import checklist_html, checklist_markdown, project_html, test_step
@@ -35,6 +37,36 @@ MAX_UPLOAD = 2_000_000
 
 app = FastAPI(title="plc-lens", docs_url=None, redoc_url=None)
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
+
+TITLES = {
+    400: "That request is incomplete",
+    404: "Not found",
+    405: "Not allowed",
+    413: "File too large",
+    422: "These files cannot be read",
+    500: "Something went wrong on our side",
+}
+
+
+def _wants_html(request: Request) -> bool:
+    return not request.url.path.startswith("/api") and "text/html" in request.headers.get("accept", "text/html")
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException) -> Response:
+    if not _wants_html(request):
+        return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
+    ctx = {"status": exc.status_code, "title": TITLES.get(exc.status_code, "Request refused"), "detail": str(exc.detail)}
+    return templates.TemplateResponse(request, "error.html", ctx, status_code=exc.status_code)
+
+
+@app.exception_handler(Exception)
+async def crash(request: Request, exc: Exception) -> Response:  # pragma: no cover - last resort, never shows internals
+    if not _wants_html(request):
+        return JSONResponse({"detail": "internal error"}, status_code=500)
+    ctx = {"status": 500, "title": TITLES[500], "detail": "The error was logged. Nothing you uploaded was changed."}
+    return templates.TemplateResponse(request, "error.html", ctx, status_code=500)
 
 
 # --- storage --------------------------------------------------------------------------------------------------
@@ -151,7 +183,10 @@ def explain(model: str, new: Project, old: Project, changes: list[Change]) -> tu
 
 def analyse(pair: Pair, model: str) -> dict[str, Any]:
     old, new = _parse(pair.old_xml, "old"), _parse(pair.new_xml, "new")
-    changes = sorted(diff(old, new), key=lambda c: (RANK[c.severity], c.path))
+    try:
+        changes = sorted(diff(old, new), key=lambda c: (RANK[c.severity], c.path))
+    except Exception as e:  # a hostile but parseable pair must give a clear 422, never a 500
+        raise HTTPException(422, f"the two versions could not be compared ({type(e).__name__})") from e
     g, notice = explain(model, new, old, changes)
     reviews = reviews_for(pair.key)
     rows = []
@@ -188,7 +223,9 @@ def analyse(pair: Pair, model: str) -> dict[str, Any]:
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request) -> Response:
-    return templates.TemplateResponse(request, "index.html", {"projects": projects(), "models": MODELS})
+    return templates.TemplateResponse(
+        request, "index.html", {"projects": projects(), "models": MODELS, "max_mb": MAX_UPLOAD // 1_000_000}
+    )
 
 
 @app.get("/compare", response_class=HTMLResponse)

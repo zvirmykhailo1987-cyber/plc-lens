@@ -19,13 +19,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
+      - name: browser for the end-to-end tests
+        run: python -m playwright install --with-deps chromium
       - name: lint
         run: ruff format --check . && ruff check .
       - name: types
         run: mypy
       - name: samples are what the generator writes
         run: python scripts/make_samples.py --check
-      - name: tests (coverage gate in pyproject)
+      - name: tests, end-to-end included (coverage gate in pyproject)
         run: pytest -q --cov=plclens
       - name: held-out first run is untouched
         working-directory: evals/holdout/first_run

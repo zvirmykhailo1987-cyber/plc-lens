@@ -1,0 +1,3 @@
+Geist and Geist Mono, by Vercel. SIL Open Font License 1.1.
+Source: github.com/google/fonts/tree/main/ofl/geist and ofl/geistmono
+Icons in templates/_icons.svg: Lucide (lucide.dev), ISC licence.

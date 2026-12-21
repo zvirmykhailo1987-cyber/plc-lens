@@ -41,7 +41,7 @@ def test_project_docs_written(tmp_path: Path) -> None:
     md = files[0].read_text(encoding="utf-8")
     for h in ("## I/O list", "## Alarm list", "## Interlocks and trips"):
         assert h in md
-    assert "<h2>I/O list</h2>" in files[1].read_text(encoding="utf-8")
+    assert "<h2>I/O list <small>" in files[1].read_text(encoding="utf-8")
 
 
 def test_checklist_marks_reviews() -> None:
@@ -148,7 +148,7 @@ def test_compare_review_checklist(client: TestClient) -> None:
     client.post("/review", data={"pair": "pump_station:v1->v5", "change_id": ids[1], "verdict": "wrong", "note": "not intended"})
     md = client.get(f"/checklist?{Q}&fmt=md").text
     assert "- [x] **1." in md and "- [!] **2." in md and "not intended" in md
-    assert "2/" in client.get(f"/compare?{Q}").text
+    assert "<b>2</b> of" in client.get(f"/compare?{Q}").text
     client.post("/review", data={"pair": "pump_station:v1->v5", "change_id": ids[1], "verdict": "clear"})
     assert "- [!]" not in client.get(f"/checklist?{Q}&fmt=md").text
     assert client.post("/review", data={"pair": "x", "change_id": "y", "verdict": "maybe"}).status_code == 400
@@ -226,3 +226,38 @@ def test_eval_cli_guards(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> 
     assert evals.main(["--set", "dev", "--out", str(out), "--verify"]) == 0
     out.write_text("{}", encoding="utf-8")
     assert evals.main(["--set", "dev", "--out", str(out), "--verify"]) == 1
+
+
+HOSTILE = {
+    "xxe": b'<?xml version="1.0"?><!DOCTYPE p [<!ENTITY x SYSTEM "file:///etc/passwd">]><project>&x;</project>',
+    "billion laughs": b'<?xml version="1.0"?><!DOCTYPE l [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">'
+    b'<!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">]><project>&c;</project>',
+    "binary": bytes(range(256)) * 8,
+    "empty": b"",
+    "wrong root": b"<html><body>hi</body></html>",
+}
+
+
+@pytest.mark.parametrize("name", sorted(HOSTILE))
+def test_hostile_upload_is_a_clear_4xx_page(client: TestClient, name: str) -> None:
+    good = (ROOT / "samples" / "pump_station" / "v1.xml").read_bytes()
+    r = client.post("/upload", files={"old": ("a.xml", HOSTILE[name]), "new": ("b.xml", good)}, headers={"accept": "text/html"})
+    assert r.status_code == 422, r.text[:300]
+    assert "These files cannot be read" in r.text and "Back to compare" in r.text and "Traceback" not in r.text
+
+
+def test_oversized_upload_is_413(client: TestClient) -> None:
+    big = b"<project>" + b" " * 2_000_001 + b"</project>"
+    r = client.post("/upload", files={"old": ("a.xml", big), "new": ("b.xml", big)}, headers={"accept": "text/html"})
+    assert r.status_code == 413 and "File too large" in r.text
+
+
+def test_errors_are_json_for_the_api(client: TestClient) -> None:
+    r = client.get("/api/compare?project=pump_station&old=v1&new=v9")
+    assert r.status_code == 404 and r.json() == {"detail": "no such version"}
+
+
+def test_index_lists_versions_per_project(client: TestClient) -> None:
+    html = client.get("/").text
+    assert '"pump_station": ["v1", "v2", "v3", "v4", "v5"]' in html
+    assert client.get("/static/geist.woff2").status_code == 200

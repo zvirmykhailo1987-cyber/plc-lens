@@ -1,35 +1,98 @@
 {% extends "base.html" %}
+{% block title %}plc-lens · compare two versions of a PLC program{% endblock %}
+{% block style %}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2.5rem;align-items:end;margin-bottom:2rem}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:.7rem;align-items:baseline;font-size:var(--t-s);color:var(--ink-2)}
+.steps li::before{content:counter(s);font:600 11px/1 var(--f-mono);color:var(--accent);background:var(--accent-soft);
+  border:1px solid rgba(11,92,173,.2);border-radius:999px;width:22px;height:22px;display:grid;place-items:center;flex:none;transform:translateY(-1px)}
+.card h2{display:flex;align-items:center;gap:.5rem}
+.card h2 .ic{color:var(--accent)}
+.actions{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:1.25rem}
+.same{color:var(--alarm-ink);font-size:var(--t-xs);min-height:1.2em;margin:.35rem 0 0}
+table{width:100%;border-collapse:collapse;font-size:var(--t-s)}
+th{font:600 var(--t-xs)/1.2 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--faint);text-align:left;padding:.55rem .75rem;border-bottom:1px solid var(--line-strong)}
+td{padding:.6rem .75rem;border-bottom:1px solid var(--line)}
+td .vs{display:flex;gap:.35rem;flex-wrap:wrap}
+td .vs a{font-family:var(--f-mono);font-size:var(--t-xs);text-decoration:none;border:1px solid var(--line-strong);border-radius:999px;padding:.2rem .6rem;color:var(--ink-2);
+  transition:border-color var(--d) var(--ease),color var(--d) var(--ease)}
+td .vs a:hover{border-color:var(--accent);color:var(--accent)}
+.tablewrap{overflow-x:auto;padding:.4rem .4rem .2rem}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:1.2rem}}
+{% endblock %}
 {% block main %}
-<h1>Compare two versions of a PLC program</h1>
-<p class="sub">PLCopen XML (IEC 61131-3: ST, LD, FBD, SFC). The changes come out most severe first, each with its source path, an explanation and a test step for commissioning.</p>
-<div class="grid" style="margin-top:1.2rem">
-  <form class="card" method="get" action="/compare">
-    <b>Sample project</b>
+<section class="hero">
+  <div>
+    <p class="eyebrow">Change review for IEC 61131-3 programs</p>
+    <h1>Compare two versions of a PLC program</h1>
+    <p class="lede">Reads PLCopen XML (ST, LD, FBD, SFC). Lists every change most severe first, with the reason for its severity, an explanation that cites its source, and a test step for commissioning.</p>
+  </div>
+  <ol class="steps" aria-label="How it works">
+    <li>Severity comes from written rules: removed interlocks, inverted protection contacts, loosened trip limits.</li>
+    <li>Explanations are kept only if they cite real paths in the program.</li>
+    <li>An engineer marks each change confirmed or wrong; the checklist records it.</li>
+  </ol>
+</section>
+
+<div class="grid">
+  <form class="card" method="get" action="/compare" data-busy="Comparing…" id="pick">
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-panel"/></svg>Sample project</h2>
+    <p class="sub small">Three synthetic plants, five versions each.</p>
     <label for="project">Project</label>
     <select id="project" name="project">
-      {% for name in projects %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+      {% for name in projects %}<option value="{{ name }}">{{ name.replace("_", " ") }}</option>{% endfor %}
     </select>
-    <div style="display:flex;gap:.6rem">
-      <div style="flex:1"><label for="old">Old version</label>
-        <select id="old" name="old">{% for v in ["v1","v2","v3","v4","v5"] %}<option{% if v == "v1" %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
-      <div style="flex:1"><label for="new">New version</label>
-        <select id="new" name="new">{% for v in ["v1","v2","v3","v4","v5"] %}<option{% if v == "v5" %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+    {% set first = (projects.values()|list)[0] if projects else [] %}
+    <div class="row">
+      <div><label for="old">Old version</label>
+        <select id="old" name="old">{% for v in first %}<option{% if loop.first %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+      <div><label for="new">New version</label>
+        <select id="new" name="new">{% for v in first %}<option{% if loop.last %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
     </div>
+    <p class="same" id="same" aria-live="polite"></p>
     <label for="model">Explanations by</label>
-    <select id="model" name="model">{% for m in models %}<option value="{{ m }}">{{ m }}{% if m != "template" %} (recorded answers){% endif %}</option>{% endfor %}</select>
-    <p style="margin:1rem 0 0"><button type="submit">Compare</button></p>
+    <select id="model" name="model">{% for m in models %}<option value="{{ m }}">{{ "Template (no model)" if m == "template" else m ~ " · recorded answers" }}</option>{% endfor %}</select>
+    <div class="actions">
+      <button class="primary" type="submit"><svg class="ic spin" aria-hidden="true"><use href="#i-tsykl"/></svg><span class="label">Compare versions</span></button>
+    </div>
   </form>
-  <form class="card" method="post" action="/upload" enctype="multipart/form-data">
-    <b>Your own files</b>
-    <label for="f-old">Old version (.xml)</label><input id="f-old" type="file" name="old" accept=".xml" required>
-    <label for="f-new">New version (.xml)</label><input id="f-new" type="file" name="new" accept=".xml" required>
+
+  <form class="card" method="post" action="/upload" enctype="multipart/form-data" data-busy="Reading files…">
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-fayl"/></svg>Your own files</h2>
+    <p class="sub small">Two PLCopen XML exports of the same project.</p>
+    <label for="f-old">Old version (.xml)</label><input id="f-old" type="file" name="old" accept=".xml,application/xml,text/xml" required>
+    <label for="f-new">New version (.xml)</label><input id="f-new" type="file" name="new" accept=".xml,application/xml,text/xml" required>
     <label for="u-model">Explanations by</label>
-    <select id="u-model" name="model">{% for m in models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}</select>
-    <p style="margin:1rem 0 0"><button type="submit">Upload and compare</button></p>
-    <p class="sub" style="font-size:13px;margin:.6rem 0 0">Vendor exports (Siemens TIA, Rockwell L5X) are not read. Files stay on this server.</p>
+    <select id="u-model" name="model">{% for m in models %}<option value="{{ m }}">{{ "Template (no model)" if m == "template" else m }}</option>{% endfor %}</select>
+    <div class="actions">
+      <button class="primary" type="submit"><svg class="ic spin" aria-hidden="true"><use href="#i-tsykl"/></svg><span class="label">Upload and compare</span></button>
+    </div>
+    <p class="hint">Up to {{ max_mb }} MB a file. DTDs and entities are refused. Vendor formats (TIA Portal, L5X) are not read.</p>
   </form>
 </div>
-<h2>Generated documentation</h2>
-<p class="sub">I/O list, alarm list, interlocks and trips of one version.</p>
-<p>{% for name, versions in projects.items() %}<b>{{ name }}</b>: {% for v in versions %}<a href="/docs/{{ name }}/{{ v }}">{{ v }}</a>{% if not loop.last %} · {% endif %}{% endfor %}<br>{% endfor %}</p>
+
+<section class="section" aria-labelledby="docs-h">
+  <h2 id="docs-h">Generated documentation</h2>
+  <p class="sub small">I/O list, alarm list, interlocks and trips of one version, built from the program itself.</p>
+  <div class="card tablewrap">
+    <table>
+      <thead><tr><th scope="col">Project</th><th scope="col">Versions</th></tr></thead>
+      <tbody>{% for name, versions in projects.items() %}
+        <tr><td>{{ name.replace("_", " ") }}</td><td><div class="vs">{% for v in versions %}<a href="/docs/{{ name }}/{{ v }}" aria-label="{{ name }} {{ v }} documentation">{{ v }}</a>{% endfor %}</div></td></tr>
+      {% endfor %}<tr data-state="empty"{% if projects %} hidden{% endif %}><td colspan="2" class="sub">No sample projects on this server. <a href="#f-old">Upload two files</a> instead.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block script %}
+<script>
+(function(){
+  var versions={{ projects|tojson }};
+  var p=document.getElementById("project"),o=document.getElementById("old"),n=document.getElementById("new"),msg=document.getElementById("same");
+  function fill(sel,list,pick){sel.innerHTML="";list.forEach(function(v){var e=document.createElement("option");e.textContent=v;e.selected=(v===pick);sel.appendChild(e);});}
+  function check(){msg.textContent=(o.value===n.value)?"The same version on both sides: there will be nothing to compare.":"";}
+  p.addEventListener("change",function(){var l=versions[p.value]||[];fill(o,l,l[0]);fill(n,l,l[l.length-1]);check();});
+  o.addEventListener("change",check);n.addEventListener("change",check);
+})();
+</script>
 {% endblock %}
