@@ -2,7 +2,7 @@
 
     python -m plclens.evals --set dev --out evals/results/dev.json [--verify]
     python -m plclens.evals --set holdout --out evals/results/holdout-after.json [--verify]
-    python -m plclens.evals --set dev --model ollama/qwen2.5:3b-instruct --out evals/results/dev-model.json
+    python -m plclens.evals --set dev --model ollama/qwen2.5:3b-instruct --out evals/results/dev-model-v2.json
     python -m plclens.evals --set holdout --first-run [--model ...]   # once, on frozen code; refuses to overwrite
 
 With PLCLENS_REPLAY_ONLY=1 model calls come from evals/cassettes only (what CI does: no model, no cost).

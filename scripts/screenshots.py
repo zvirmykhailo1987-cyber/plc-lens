@@ -44,7 +44,9 @@ def serve() -> tuple[str, uvicorn.Server]:
 def shot(page: Page, name: str, full: bool = False, clip_h: int | None = None) -> None:
     path = OUT / f"{name}.jpg"
     if clip_h:
-        page.screenshot(path=str(path), type="jpeg", quality=82, clip={"x": 0, "y": 0, "width": page.viewport_size["width"], "height": clip_h})
+        page.screenshot(
+            path=str(path), type="jpeg", quality=82, clip={"x": 0, "y": 0, "width": page.viewport_size["width"], "height": clip_h}
+        )
     else:
         page.screenshot(path=str(path), type="jpeg", quality=82, full_page=full)
     print(f"wrote {path.relative_to(ROOT)}")
@@ -66,7 +68,9 @@ def main(only: set[str]) -> None:
             cards.nth(0).get_by_role("button", name="Confirmed").click()
             page.wait_for_load_state()
             page.locator("article.change").nth(1).get_by_placeholder("Your name").fill("A. Rossi")
-            page.locator("article.change").nth(1).get_by_placeholder("Note (optional)").fill("field contact is NC, logic was right")
+            page.locator("article.change").nth(1).get_by_placeholder("Note (optional)").fill(
+                "field contact is NC, logic was right"
+            )
             page.locator("article.change").nth(1).get_by_role("button", name="Wrong").click()
             page.wait_for_load_state()
             page.goto(f"{base}/compare?{Q}")

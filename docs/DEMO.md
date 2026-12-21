@@ -30,19 +30,31 @@ confirmed. The counter shows 2/8 reviewed.
 
 ### Another pair, explained by the local model
 
-*Explanations by* `ollama/qwen2.5:3b-instruct` replays the model's recorded answers. Conveyor v3 → v4: both notes
-passed the citation gate and the faithfulness rubric. **Read the first one critically.** `MinSpeed_Hz` is the
-slip-detection threshold (`T_Slip.IN := Motor_Run AND SpeedPulse_Hz < MinSpeed_Hz`). Lowering it from 8 to 5 Hz
-means a slipping belt is detected *later*, at a lower speed, not "prematurely". The severity rule
-gets this right ("the change makes the protection act later"). The model's sentence about consequences does not.
-This is why the severity never comes from the model, and why a person confirms each change.
+*Explanations by* `ollama/qwen2.5:3b-instruct` replays the model's recorded answers. Conveyor v3 → v4 has three
+changes. Only the note on the alarm priority passed every check. The other two were dropped, and the console shows
+why under *explanation dropped by the citation gate*.
+
+`MinSpeed_Hz` is the slip-detection threshold (`T_Slip.IN := Motor_Run AND SpeedPulse_Hz < MinSpeed_Hz`). Lowering
+it from 8 to 5 Hz means a slipping belt is detected *later*, at a lower speed. The severity rule says so ("the change
+makes the protection act later"), and since prompt v2 that effect is one of the facts given to the model.
+
+* **Prompt v1** (first held-out run) wrote that the belt would stop "prematurely": the consequence backwards. That
+  note passed the citation gate and the faithfulness rubric of the time. Only a reviewer could catch it.
+* **Prompt v2** gets the direction right ("makes the protection act later"). A new check in code now drops any note
+  whose stated effect is the opposite of the rule's (`effect_ok` in `src/plclens/faithful.py`; the v1 sentence is a
+  test case in `tests/test_llm.py`). The v2 note is still dropped: it mixes in the timer's values, and the gate does
+  not let it state `2` for an element whose facts do not contain it.
+
+So for this change the reviewer sees the facts, the rule and the test step, with no model sentence. That is the
+intended failure mode: a missing explanation, not a wrong one.
 
 ![Explanations by the local model](img/2b-model.jpg)
 
 ## 3. The commissioning checklist
 
 *Commissioning checklist* turns the same changes into a list to print and tick on site, carrying the reviewers'
-verdicts. It is also available as Markdown (`plc-lens checklist old.xml new.xml`).
+verdicts. It prints on A4, and reads as stacked cards on a phone. It is also available as Markdown
+(`plc-lens checklist old.xml new.xml`).
 
 ![Checklist](img/3-checklist.jpg)
 
@@ -62,6 +74,13 @@ critical contact_inverted   pou:PumpCtrl/out:Pump1_Run/term:EStop_OK
 critical interlock_removed  pou:PumpCtrl/out:Pump1_Run/term:Pump1_Overload
 ...
 ```
+
+## 6. On a phone
+
+The console works at 375 px: the summary, filters and every change card stack, and nothing scrolls sideways (checked
+by an end-to-end test at 375, 768 and 1440 px).
+
+![The console at 375 px](img/5-phone.jpg)
 
 `plc-lens diff --json` gives the same list for other tools; `GET /api/compare?project=…&old=…&new=…` gives it
 from the console, with the explanations and reviews.
