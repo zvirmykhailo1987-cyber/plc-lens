@@ -1,0 +1,95 @@
+"""A deterministic check that an explanation of a change says what the diff found, and nothing against it.
+
+It does not judge style. A note fails when it does not name the changed element, leaves out the old or new value
+of a value change, says the opposite direction ("raised" for a value that went down), uses the wrong verb for the
+kind of change (an "added" interlock that was removed), or calls a critical change harmless.
+"""
+
+from __future__ import annotations
+
+import re
+
+from .diff import Change
+from .expr import const_number, normalize_literal
+
+REMOVE = re.compile(r"remov|delet|no longer|dropp|bypass|taken out|eliminat|without|disabl|lost|missing", re.I)
+ADD = re.compile(r"\badd|new\b|introduc|now (?:also )?(?:requires|needs|stops|trips)|extra|additional", re.I)
+INVERT = re.compile(r"invert|negat|opposite|revers|normally (?:open|closed)|\bNC\b|\bNO\b|NOT\b", re.I)
+UP = re.compile(r"increas|rais|higher|longer|went up|up from|extended|slower", re.I)
+DOWN = re.compile(r"decreas|lower|reduc|shorter|went down|down from|faster", re.I)
+HARMLESS = re.compile(r"harmless|no (?:safety )?impact|safe to ignore|cosmetic|does not matter|no effect", re.I)
+
+
+def subject(c: Change) -> list[str]:
+    """Names one of which the note must mention."""
+    last = c.path.rsplit("/", 1)[-1]
+    kind, _, name = last.partition(":")
+    if kind == "term":
+        return [x for x in name.split(",") if x]
+    if kind in ("out", "var", "alarm", "timer", "step", "task", "pou", "transition", "param"):
+        names = [name.split("#")[0]]
+        if kind == "transition":
+            names = [x for x in re.split(r"->|\+", name) if x]
+        if c.kind == "tag_renamed":
+            names = [c.detail.get("old_name", ""), c.detail.get("new_name", "")]
+        return names
+    return [name]
+
+
+def _values(text: str) -> set[str]:
+    vals: set[str] = set()
+    for m in re.finditer(
+        r"T#(?:\d+(?:\.\d+)?[a-zA-Z]+)+|%[IQM][XWDB]?\d+(?:\.\d+)?|-?\d+(?:\.\d+)?\s*(?:ms|s|sec|seconds?|min|minutes?)?", text
+    ):
+        tok = m.group(0).strip()
+        unit = re.search(r"(ms|s|sec|seconds?|min|minutes?)$", tok)
+        if tok.startswith("%"):
+            vals.add(tok.upper())
+            continue
+        if unit and not tok.startswith("T#"):
+            num = tok[: unit.start()].strip()
+            u = unit.group(1)
+            ms = float(num) * (1 if u == "ms" else 60_000 if u.startswith("min") else 1000)
+            vals.add(normalize_literal(f"T#{ms:g}ms"))
+            vals.add(normalize_literal(num))
+            continue
+        vals.add(normalize_literal(tok))
+    return vals
+
+
+def check(c: Change, text: str) -> tuple[bool, str]:
+    """(passes, why not)."""
+    names = subject(c)
+    if names and not any(n and re.search(rf"\b{re.escape(n)}\b", text) for n in names):
+        return False, f"does not name {names[0]}"
+    if c.kind in ("setpoint_changed", "timer_changed", "parameter_changed", "value_changed", "io_remapped"):
+        have = _values(text)
+        for label, v in (("old", c.before), ("new", c.after)):
+            want = v.upper() if v.startswith("%") else normalize_literal(v)
+            if want not in have:
+                return False, f"leaves out the {label} value {v}"
+        a, b = const_number_text(c.before), const_number_text(c.after)
+        if a is not None and b is not None and a != b:
+            # a sentence may mention both directions ("raised ... so it trips later"); only an exclusive wrong one fails
+            up, down = bool(UP.search(text)), bool(DOWN.search(text))
+            if b > a and down and not up:
+                return False, "says the value went down; it went up"
+            if b < a and up and not down:
+                return False, "says the value went up; it went down"
+    if c.kind.endswith("_removed") and not REMOVE.search(text):
+        return False, "does not say it was removed"
+    if c.kind.endswith("_added") and not ADD.search(text):
+        return False, "does not say it was added"
+    if c.kind.endswith("_removed") and ADD.search(text) and not REMOVE.search(text):
+        return False, "calls a removal an addition"
+    if c.kind == "contact_inverted" and not INVERT.search(text):
+        return False, "does not say the contact was inverted"
+    if c.severity in ("critical", "high") and HARMLESS.search(text):
+        return False, "calls a high or critical change harmless"
+    return True, ""
+
+
+def const_number_text(v: str) -> float | None:
+    from .expr import Const
+
+    return const_number(Const(normalize_literal(v))) if v else None

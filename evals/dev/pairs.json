@@ -1,0 +1,370 @@
+{
+ "projects_dir": "samples",
+ "pairs": [
+  {
+   "id": "pump_station-v1-v2",
+   "project": "pump_station",
+   "old": "v1",
+   "new": "v2",
+   "note": "commissioning tune: start level raised, dry-run delay longer",
+   "expected": [
+    {
+     "kind": "timer_changed",
+     "path": "pou:LevelLogic/timer:T_DryRun",
+     "severity": "high"
+    },
+    {
+     "kind": "setpoint_changed",
+     "path": "var:LevelStartSP",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "pump_station-v2-v3",
+   "project": "pump_station",
+   "old": "v2",
+   "new": "v3",
+   "note": "overload contact taken out of the run rung; a manual-mode alarm added",
+   "expected": [
+    {
+     "kind": "interlock_removed",
+     "path": "pou:PumpCtrl/out:Pump1_Run/term:Pump1_Overload",
+     "severity": "critical"
+    },
+    {
+     "kind": "alarm_added",
+     "path": "alarm:Alm_ManualMode",
+     "severity": "low"
+    }
+   ]
+  },
+  {
+   "id": "pump_station-v3-v4",
+   "project": "pump_station",
+   "old": "v3",
+   "new": "v4",
+   "note": "e-stop contact inverted by mistake; start button renamed",
+   "expected": [
+    {
+     "kind": "contact_inverted",
+     "path": "pou:PumpCtrl/out:Pump1_Run/term:EStop_OK",
+     "severity": "critical"
+    },
+    {
+     "kind": "tag_renamed",
+     "path": "var:Start_PB",
+     "severity": "low"
+    }
+   ]
+  },
+  {
+   "id": "pump_station-v4-v5",
+   "project": "pump_station",
+   "old": "v4",
+   "new": "v5",
+   "note": "contactor moved to another output; task made slower",
+   "expected": [
+    {
+     "kind": "io_remapped",
+     "path": "var:Pump1_Run",
+     "severity": "high"
+    },
+    {
+     "kind": "task_changed",
+     "path": "task:MainTask",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "pump_station-v1-v5",
+   "project": "pump_station",
+   "old": "v1",
+   "new": "v5",
+   "note": "all edits at once",
+   "expected": [
+    {
+     "kind": "timer_changed",
+     "path": "pou:LevelLogic/timer:T_DryRun",
+     "severity": "high"
+    },
+    {
+     "kind": "setpoint_changed",
+     "path": "var:LevelStartSP",
+     "severity": "medium"
+    },
+    {
+     "kind": "interlock_removed",
+     "path": "pou:PumpCtrl/out:Pump1_Run/term:Pump1_Overload",
+     "severity": "critical"
+    },
+    {
+     "kind": "alarm_added",
+     "path": "alarm:Alm_ManualMode",
+     "severity": "low"
+    },
+    {
+     "kind": "contact_inverted",
+     "path": "pou:PumpCtrl/out:Pump1_Run/term:EStop_OK",
+     "severity": "critical"
+    },
+    {
+     "kind": "tag_renamed",
+     "path": "var:Start_PB",
+     "severity": "low"
+    },
+    {
+     "kind": "io_remapped",
+     "path": "var:Pump1_Run",
+     "severity": "high"
+    },
+    {
+     "kind": "task_changed",
+     "path": "task:MainTask",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "conveyor-v1-v2",
+   "project": "conveyor",
+   "old": "v1",
+   "new": "v2",
+   "note": "pre-start warning shortened",
+   "expected": [
+    {
+     "kind": "timer_changed",
+     "path": "pou:BeltSequence/timer:T_Warn",
+     "severity": "high"
+    }
+   ]
+  },
+  {
+   "id": "conveyor-v2-v3",
+   "project": "conveyor",
+   "old": "v2",
+   "new": "v3",
+   "note": "pull-cord check taken out of the start transition",
+   "expected": [
+    {
+     "kind": "interlock_removed",
+     "path": "pou:BeltSequence/transition:Idle->Warning/term:PullCord_OK",
+     "severity": "critical"
+    }
+   ]
+  },
+  {
+   "id": "conveyor-v3-v4",
+   "project": "conveyor",
+   "old": "v3",
+   "new": "v4",
+   "note": "slip detection less sensitive and slower; misalignment alarm downgraded",
+   "expected": [
+    {
+     "kind": "setpoint_changed",
+     "path": "var:MinSpeed_Hz",
+     "severity": "critical"
+    },
+    {
+     "kind": "timer_changed",
+     "path": "pou:BeltMonitor/timer:T_Slip",
+     "severity": "high"
+    },
+    {
+     "kind": "alarm_changed",
+     "path": "alarm:Alm_Misalign",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "conveyor-v4-v5",
+   "project": "conveyor",
+   "old": "v4",
+   "new": "v5",
+   "note": "jog step added; overload no longer a fault",
+   "expected": [
+    {
+     "kind": "trip_removed",
+     "path": "pou:BeltMonitor/out:Fault/term:Motor_OL",
+     "severity": "critical"
+    },
+    {
+     "kind": "step_added",
+     "path": "pou:BeltSequence/step:Jog",
+     "severity": "medium"
+    },
+    {
+     "kind": "io_added",
+     "path": "var:JogPB",
+     "severity": "low"
+    }
+   ]
+  },
+  {
+   "id": "conveyor-v1-v5",
+   "project": "conveyor",
+   "old": "v1",
+   "new": "v5",
+   "note": "all edits at once",
+   "expected": [
+    {
+     "kind": "timer_changed",
+     "path": "pou:BeltSequence/timer:T_Warn",
+     "severity": "high"
+    },
+    {
+     "kind": "interlock_removed",
+     "path": "pou:BeltSequence/transition:Idle->Warning/term:PullCord_OK",
+     "severity": "critical"
+    },
+    {
+     "kind": "setpoint_changed",
+     "path": "var:MinSpeed_Hz",
+     "severity": "critical"
+    },
+    {
+     "kind": "timer_changed",
+     "path": "pou:BeltMonitor/timer:T_Slip",
+     "severity": "high"
+    },
+    {
+     "kind": "alarm_changed",
+     "path": "alarm:Alm_Misalign",
+     "severity": "medium"
+    },
+    {
+     "kind": "trip_removed",
+     "path": "pou:BeltMonitor/out:Fault/term:Motor_OL",
+     "severity": "critical"
+    },
+    {
+     "kind": "step_added",
+     "path": "pou:BeltSequence/step:Jog",
+     "severity": "medium"
+    },
+    {
+     "kind": "io_added",
+     "path": "var:JogPB",
+     "severity": "low"
+    }
+   ]
+  },
+  {
+   "id": "tank_level-v1-v2",
+   "project": "tank_level",
+   "old": "v1",
+   "new": "v2",
+   "note": "high-high trip raised",
+   "expected": [
+    {
+     "kind": "setpoint_changed",
+     "path": "var:HiHiSP",
+     "severity": "critical"
+    }
+   ]
+  },
+  {
+   "id": "tank_level-v2-v3",
+   "project": "tank_level",
+   "old": "v2",
+   "new": "v3",
+   "note": "independent high-high switch dropped from the trip",
+   "expected": [
+    {
+     "kind": "trip_removed",
+     "path": "pou:Protections/out:HiHiTrip/term:LSHH_Tank",
+     "severity": "critical"
+    }
+   ]
+  },
+  {
+   "id": "tank_level-v3-v4",
+   "project": "tank_level",
+   "old": "v3",
+   "new": "v4",
+   "note": "overtemperature alarm removed; door switch added to the heater permit",
+   "expected": [
+    {
+     "kind": "alarm_removed",
+     "path": "alarm:Alm_OverTemp",
+     "severity": "high"
+    },
+    {
+     "kind": "interlock_added",
+     "path": "pou:Protections/out:HeaterPermit/term:PanelDoor_Closed",
+     "severity": "low"
+    },
+    {
+     "kind": "io_added",
+     "path": "var:PanelDoor_Closed",
+     "severity": "low"
+    }
+   ]
+  },
+  {
+   "id": "tank_level-v4-v5",
+   "project": "tank_level",
+   "old": "v4",
+   "new": "v5",
+   "note": "low-low no longer stops the outlet pump; heater band widened",
+   "expected": [
+    {
+     "kind": "interlock_removed",
+     "path": "pou:OutletPumpCtrl/out:OutletPump/term:LoLoTrip",
+     "severity": "critical"
+    },
+    {
+     "kind": "setpoint_changed",
+     "path": "pou:TankControl/out:Heater/term:Temp_PV,TempSP",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "tank_level-v1-v5",
+   "project": "tank_level",
+   "old": "v1",
+   "new": "v5",
+   "note": "all edits at once",
+   "expected": [
+    {
+     "kind": "setpoint_changed",
+     "path": "var:HiHiSP",
+     "severity": "critical"
+    },
+    {
+     "kind": "trip_removed",
+     "path": "pou:Protections/out:HiHiTrip/term:LSHH_Tank",
+     "severity": "critical"
+    },
+    {
+     "kind": "alarm_removed",
+     "path": "alarm:Alm_OverTemp",
+     "severity": "high"
+    },
+    {
+     "kind": "interlock_added",
+     "path": "pou:Protections/out:HeaterPermit/term:PanelDoor_Closed",
+     "severity": "low"
+    },
+    {
+     "kind": "io_added",
+     "path": "var:PanelDoor_Closed",
+     "severity": "low"
+    },
+    {
+     "kind": "interlock_removed",
+     "path": "pou:OutletPumpCtrl/out:OutletPump/term:LoLoTrip",
+     "severity": "critical"
+    },
+    {
+     "kind": "setpoint_changed",
+     "path": "pou:TankControl/out:Heater/term:Temp_PV,TempSP",
+     "severity": "medium"
+    }
+   ]
+  }
+ ]
+}

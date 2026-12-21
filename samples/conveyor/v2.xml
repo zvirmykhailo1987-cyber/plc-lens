@@ -1,0 +1,553 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0201" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <fileHeader companyName="plc-lens synthetic samples" productName="plc-lens" productVersion="0.1" creationDateTime="2026-12-01T08:00:00"/>
+  <contentHeader name="ConveyorLine" version="2" modificationDateTime="2026-12-01T08:00:00">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1"/>
+      </fbd>
+      <ld>
+        <scaling x="1" y="1"/>
+      </ld>
+      <sfc>
+        <scaling x="1" y="1"/>
+      </sfc>
+    </coordinateInfo>
+  </contentHeader>
+  <types>
+    <dataTypes/>
+    <pous>
+      <pou name="BeltSequence" pouType="program">
+        <interface>
+          <localVars>
+            <variable name="T_Warn">
+              <type>
+                <derived name="TON"/>
+              </type>
+            </variable>
+            <variable name="T_Run">
+              <type>
+                <derived name="TON"/>
+              </type>
+            </variable>
+          </localVars>
+        </interface>
+        <actions>
+          <action name="A_Warn">
+            <body>
+              <ST>
+                <xhtml:p><![CDATA[
+WarnHorn := TRUE;
+T_Warn(IN := TRUE, PT := T#2s);
+]]></xhtml:p>
+              </ST>
+            </body>
+          </action>
+          <action name="A_Run">
+            <body>
+              <ST>
+                <xhtml:p><![CDATA[
+Motor_Run := PullCord_OK AND NOT Fault;
+T_Run(IN := Motor_Run, PT := T#3s);
+]]></xhtml:p>
+              </ST>
+            </body>
+          </action>
+        </actions>
+        <body>
+          <SFC>
+            <step localId="1" name="Idle" initialStep="true">
+              <position x="100" y="40"/>
+              <connectionPointOut formalParameter=""/>
+            </step>
+            <step localId="2" name="Warning" initialStep="false">
+              <position x="100" y="160"/>
+              <connectionPointIn>
+                <connection refLocalId="6"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+            </step>
+            <step localId="3" name="Running" initialStep="false">
+              <position x="100" y="280"/>
+              <connectionPointIn>
+                <connection refLocalId="7"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+            </step>
+            <step localId="4" name="Stopping" initialStep="false">
+              <position x="100" y="400"/>
+              <connectionPointIn>
+                <connection refLocalId="10"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+            </step>
+            <selectionDivergence localId="5">
+              <position x="100" y="60"/>
+              <connectionPointIn>
+                <connection refLocalId="2"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+              <connectionPointOut formalParameter=""/>
+            </selectionDivergence>
+            <transition localId="6">
+              <position x="100" y="100"/>
+              <connectionPointIn>
+                <connection refLocalId="1"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="cond1">
+                  <ST>
+                    <xhtml:p><![CDATA[
+StartCmd AND PullCord_OK AND NOT Fault
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <transition localId="7">
+              <position x="100" y="220"/>
+              <connectionPointIn>
+                <connection refLocalId="5"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="cond2">
+                  <ST>
+                    <xhtml:p><![CDATA[
+T_Warn.Q
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <transition localId="8">
+              <position x="100" y="340"/>
+              <connectionPointIn>
+                <connection refLocalId="5"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="cond3">
+                  <ST>
+                    <xhtml:p><![CDATA[
+StopCmd OR NOT PullCord_OK
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <jumpStep localId="9" targetName="Idle">
+              <position x="140" y="360"/>
+              <connectionPointIn>
+                <connection refLocalId="8"/>
+              </connectionPointIn>
+            </jumpStep>
+            <transition localId="10">
+              <position x="100" y="460"/>
+              <connectionPointIn>
+                <connection refLocalId="3"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="cond4">
+                  <ST>
+                    <xhtml:p><![CDATA[
+StopCmd OR Fault OR NOT PullCord_OK
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <transition localId="11">
+              <position x="100" y="580"/>
+              <connectionPointIn>
+                <connection refLocalId="4"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="cond5">
+                  <ST>
+                    <xhtml:p><![CDATA[
+NOT Motor_Run
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <jumpStep localId="12" targetName="Idle">
+              <position x="140" y="600"/>
+              <connectionPointIn>
+                <connection refLocalId="11"/>
+              </connectionPointIn>
+            </jumpStep>
+            <actionBlock localId="13">
+              <position x="200" y="40"/>
+              <connectionPointIn>
+                <connection refLocalId="2"/>
+              </connectionPointIn>
+              <action localId="14" qualifier="N">
+                <position x="0" y="0"/>
+                <reference name="A_Warn"/>
+              </action>
+            </actionBlock>
+            <actionBlock localId="15">
+              <position x="200" y="40"/>
+              <connectionPointIn>
+                <connection refLocalId="3"/>
+              </connectionPointIn>
+              <action localId="16" qualifier="N">
+                <position x="0" y="0"/>
+                <reference name="A_Run"/>
+              </action>
+            </actionBlock>
+          </SFC>
+        </body>
+      </pou>
+      <pou name="BeltMonitor" pouType="program">
+        <interface>
+          <localVars>
+            <variable name="T_Slip">
+              <type>
+                <derived name="TON"/>
+              </type>
+            </variable>
+          </localVars>
+        </interface>
+        <body>
+          <FBD>
+            <inVariable localId="1">
+              <position x="140" y="20"/>
+              <connectionPointOut/>
+              <expression>Motor_Run</expression>
+            </inVariable>
+            <inVariable localId="2">
+              <position x="180" y="50"/>
+              <connectionPointOut/>
+              <expression>SpeedPulse_Hz</expression>
+            </inVariable>
+            <inVariable localId="3">
+              <position x="180" y="80"/>
+              <connectionPointOut/>
+              <expression>MinSpeed_Hz</expression>
+            </inVariable>
+            <block localId="4" typeName="LT">
+              <position x="110" y="110"/>
+              <inputVariables>
+                <variable formalParameter="IN1">
+                  <connectionPointIn>
+                    <connection refLocalId="2"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="IN2">
+                  <connectionPointIn>
+                    <connection refLocalId="3"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OUT">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <block localId="5" typeName="AND">
+              <position x="140" y="110"/>
+              <inputVariables>
+                <variable formalParameter="IN1">
+                  <connectionPointIn>
+                    <connection refLocalId="1"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="IN2">
+                  <connectionPointIn>
+                    <connection refLocalId="4" formalParameter="OUT"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OUT">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="6">
+              <position x="100" y="110"/>
+              <connectionPointOut/>
+              <expression>T#2s</expression>
+            </inVariable>
+            <block localId="7" typeName="TON" instanceName="T_Slip">
+              <position x="170" y="140"/>
+              <inputVariables>
+                <variable formalParameter="IN">
+                  <connectionPointIn>
+                    <connection refLocalId="5" formalParameter="OUT"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="PT">
+                  <connectionPointIn>
+                    <connection refLocalId="6"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="Q">
+                  <connectionPointOut/>
+                </variable>
+                <variable formalParameter="ET">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="8" negated="false">
+              <position x="260" y="140"/>
+              <connectionPointIn>
+                <connection refLocalId="7" formalParameter="Q"/>
+              </connectionPointIn>
+              <expression>BeltSlip</expression>
+            </outVariable>
+            <inVariable localId="9">
+              <position x="100" y="170"/>
+              <connectionPointOut/>
+              <expression>BeltSlip</expression>
+            </inVariable>
+            <inVariable localId="10">
+              <position x="100" y="200"/>
+              <connectionPointOut/>
+              <expression>Motor_OL</expression>
+            </inVariable>
+            <inVariable localId="11">
+              <position x="140" y="230"/>
+              <connectionPointOut/>
+              <expression>BeltAlign_OK</expression>
+            </inVariable>
+            <block localId="12" typeName="NOT">
+              <position x="140" y="260"/>
+              <inputVariables>
+                <variable formalParameter="IN">
+                  <connectionPointIn>
+                    <connection refLocalId="11"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OUT">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <block localId="13" typeName="OR">
+              <position x="170" y="260"/>
+              <inputVariables>
+                <variable formalParameter="IN1">
+                  <connectionPointIn>
+                    <connection refLocalId="9"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="IN2">
+                  <connectionPointIn>
+                    <connection refLocalId="10"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="IN3">
+                  <connectionPointIn>
+                    <connection refLocalId="12" formalParameter="OUT"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OUT">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="14" negated="false">
+              <position x="260" y="260"/>
+              <connectionPointIn>
+                <connection refLocalId="13" formalParameter="OUT"/>
+              </connectionPointIn>
+              <expression>Fault</expression>
+            </outVariable>
+            <inVariable localId="15">
+              <position x="60" y="290"/>
+              <connectionPointOut/>
+              <expression>BeltSlip</expression>
+            </inVariable>
+            <outVariable localId="16" negated="false">
+              <position x="260" y="320"/>
+              <connectionPointIn>
+                <connection refLocalId="15"/>
+              </connectionPointIn>
+              <expression>Alm_BeltSlip</expression>
+            </outVariable>
+            <inVariable localId="17">
+              <position x="100" y="350"/>
+              <connectionPointOut/>
+              <expression>BeltAlign_OK</expression>
+            </inVariable>
+            <block localId="18" typeName="NOT">
+              <position x="170" y="380"/>
+              <inputVariables>
+                <variable formalParameter="IN">
+                  <connectionPointIn>
+                    <connection refLocalId="17"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OUT">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="19" negated="false">
+              <position x="260" y="380"/>
+              <connectionPointIn>
+                <connection refLocalId="18" formalParameter="OUT"/>
+              </connectionPointIn>
+              <expression>Alm_Misalign</expression>
+            </outVariable>
+          </FBD>
+        </body>
+      </pou>
+    </pous>
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="Config0">
+        <resource name="Res0">
+          <task name="Cyclic" interval="T#50ms" priority="1">
+            <pouInstance name="iBeltMonitor" typeName="BeltMonitor"/>
+            <pouInstance name="iBeltSequence" typeName="BeltSequence"/>
+          </task>
+          <globalVars>
+            <variable name="StartCmd" address="%IX1.0">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Start command from the line panel</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="StopCmd" address="%IX1.1">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Stop command</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="PullCord_OK" address="%IX1.2">
+              <type>
+                <BOOL/>
+              </type>
+              <addData>
+                <data name="urn:plc-lens:role" handleUnknown="discard">
+                  <role>protection</role>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml:p>Pull-cord switches healthy along the belt</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="BeltAlign_OK" address="%IX1.3">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Belt misalignment switches healthy</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Motor_OL" address="%IX1.4">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Drive motor overload</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="SpeedPulse_Hz" address="%ID4">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml:p>Speed sensor frequency from the tail pulley</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Motor_Run" address="%QX1.0">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Belt drive contactor</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="WarnHorn" address="%QX1.1">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Pre-start warning horn</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="BeltSlip">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Belt slipping or stalled</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Fault">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Any fault that stops the belt</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Alm_BeltSlip">
+              <type>
+                <BOOL/>
+              </type>
+              <addData>
+                <data name="urn:plc-lens:alarm" handleUnknown="discard">
+                  <alarm priority="high" message="Belt slip / zero speed"/>
+                </data>
+              </addData>
+            </variable>
+            <variable name="Alm_Misalign">
+              <type>
+                <BOOL/>
+              </type>
+              <addData>
+                <data name="urn:plc-lens:alarm" handleUnknown="discard">
+                  <alarm priority="medium" message="Belt misalignment"/>
+                </data>
+              </addData>
+            </variable>
+          </globalVars>
+          <globalVars constant="true">
+            <variable name="MinSpeed_Hz">
+              <type>
+                <REAL/>
+              </type>
+              <initialValue>
+                <simpleValue value="8.0"/>
+              </initialValue>
+              <documentation>
+                <xhtml:p>Below this speed while running the belt is slipping</xhtml:p>
+              </documentation>
+            </variable>
+          </globalVars>
+        </resource>
+      </configuration>
+    </configurations>
+  </instances>
+</project>

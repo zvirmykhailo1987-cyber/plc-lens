@@ -1,0 +1,265 @@
+{
+ "set": "dev",
+ "pairs": 15,
+ "diff_recall": {
+  "k": 46,
+  "n": 46,
+  "value": 1.0,
+  "wilson95": [
+   0.9229,
+   1.0
+  ]
+ },
+ "diff_precision": {
+  "k": 46,
+  "n": 46,
+  "value": 1.0,
+  "wilson95": [
+   0.9229,
+   1.0
+  ]
+ },
+ "severity_accuracy": {
+  "k": 46,
+  "n": 46,
+  "value": 1.0,
+  "wilson95": [
+   0.9229,
+   1.0
+  ]
+ },
+ "critical_recall": {
+  "k": 16,
+  "n": 16,
+  "value": 1.0,
+  "wilson95": [
+   0.8064,
+   1.0
+  ]
+ },
+ "xml_lines_changed": 1158,
+ "by_kind": {
+  "alarm_added": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "alarm_changed": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "alarm_removed": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "contact_inverted": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "interlock_added": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "interlock_removed": {
+   "expected": 6,
+   "matched": 6,
+   "sev_ok": 6
+  },
+  "io_added": {
+   "expected": 4,
+   "matched": 4,
+   "sev_ok": 4
+  },
+  "io_remapped": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "setpoint_changed": {
+   "expected": 8,
+   "matched": 8,
+   "sev_ok": 8
+  },
+  "step_added": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "tag_renamed": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "task_changed": {
+   "expected": 2,
+   "matched": 2,
+   "sev_ok": 2
+  },
+  "timer_changed": {
+   "expected": 6,
+   "matched": 6,
+   "sev_ok": 6
+  },
+  "trip_removed": {
+   "expected": 4,
+   "matched": 4,
+   "sev_ok": 4
+  }
+ },
+ "rows": [
+  {
+   "id": "pump_station-v1-v2",
+   "expected": 2,
+   "detected": 2,
+   "matched": 2,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 6
+  },
+  {
+   "id": "pump_station-v2-v3",
+   "expected": 2,
+   "detected": 2,
+   "matched": 2,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 35
+  },
+  {
+   "id": "pump_station-v3-v4",
+   "expected": 2,
+   "detected": 2,
+   "matched": 2,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 8
+  },
+  {
+   "id": "pump_station-v4-v5",
+   "expected": 2,
+   "detected": 2,
+   "matched": 2,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 6
+  },
+  {
+   "id": "pump_station-v1-v5",
+   "expected": 8,
+   "detected": 8,
+   "matched": 8,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 49
+  },
+  {
+   "id": "conveyor-v1-v2",
+   "expected": 1,
+   "detected": 1,
+   "matched": 1,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 4
+  },
+  {
+   "id": "conveyor-v2-v3",
+   "expected": 1,
+   "detected": 1,
+   "matched": 1,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 4
+  },
+  {
+   "id": "conveyor-v3-v4",
+   "expected": 3,
+   "detected": 3,
+   "matched": 3,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 8
+  },
+  {
+   "id": "conveyor-v4-v5",
+   "expected": 3,
+   "detected": 3,
+   "matched": 3,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 188
+  },
+  {
+   "id": "conveyor-v1-v5",
+   "expected": 8,
+   "detected": 8,
+   "matched": 8,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 198
+  },
+  {
+   "id": "tank_level-v1-v2",
+   "expected": 1,
+   "detected": 1,
+   "matched": 1,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 4
+  },
+  {
+   "id": "tank_level-v2-v3",
+   "expected": 1,
+   "detected": 1,
+   "matched": 1,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 268
+  },
+  {
+   "id": "tank_level-v3-v4",
+   "expected": 3,
+   "detected": 3,
+   "matched": 3,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 76
+  },
+  {
+   "id": "tank_level-v4-v5",
+   "expected": 2,
+   "detected": 2,
+   "matched": 2,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 22
+  },
+  {
+   "id": "tank_level-v1-v5",
+   "expected": 7,
+   "detected": 7,
+   "matched": 7,
+   "missed": [],
+   "extra": [],
+   "severity_mismatch": [],
+   "xml_lines_changed": 282
+  }
+ ]
+}

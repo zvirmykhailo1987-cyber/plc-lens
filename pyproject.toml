@@ -1,0 +1,62 @@
+[project]
+name = "plc-lens"
+version = "0.1.0"
+description = "Reads PLCopen XML control projects, finds what changed between two versions and how much it matters, and explains it with citations a controls engineer can check."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mykhailo Zvir" }]
+requires-python = ">=3.12"
+dependencies = [
+  "lxml>=5.3",
+  "pydantic>=2.10",
+  "fastapi>=0.115",
+  "uvicorn>=0.32",
+  "jinja2>=3.1",
+  "python-multipart>=0.0.20",
+  "httpx>=0.28",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=6", "ruff>=0.14", "mypy>=1.18", "lxml-stubs>=0.5"]
+
+[project.scripts]
+plc-lens = "plclens.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+plclens = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["plclens"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+exclude_also = ['if __name__ == .__main__.:', 'def main\(\)', 'if TYPE_CHECKING:', '\.\.\.$']
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+extend-exclude = ["evals/holdout/_gen"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "E501", "SIM105"]
+
+[tool.mypy]
+files = ["src"]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true

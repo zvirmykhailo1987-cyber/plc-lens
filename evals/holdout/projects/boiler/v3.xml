@@ -1,0 +1,787 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0201" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <fileHeader companyName="plc-lens holdout (synthetic)" productName="holdout-gen" productVersion="1" creationDateTime="2026-12-21T09:00:00"/>
+  <contentHeader name="HotWaterBoiler" version="3" modificationDateTime="2026-12-21T09:00:00">
+    <coordinateInfo>
+      <fbd><scaling x="1" y="1"/></fbd>
+      <ld><scaling x="1" y="1"/></ld>
+      <sfc><scaling x="1" y="1"/></sfc>
+    </coordinateInfo>
+  </contentHeader>
+  <types>
+    <dataTypes/>
+    <pous>
+      <pou name="BMS_Seq" pouType="program">
+        <interface>
+          <localVars>
+              <variable name="T_Purge">
+                <type><derived name="TON"/></type>
+              </variable>
+              <variable name="T_IgnSafety">
+                <type><derived name="TON"/></type>
+              </variable>
+              <variable name="T_PostPurge">
+                <type><derived name="TON"/></type>
+              </variable>
+          </localVars>
+        </interface>
+        <actions>
+          <action name="A_Purge">
+            <body>
+                <ST>
+                  <xhtml:p><![CDATA[
+Fan_Cmd := TRUE;
+T_Purge(IN := TRUE, PT := T#20s);
+]]></xhtml:p>
+                </ST>
+            </body>
+          </action>
+          <action name="A_Ignite">
+            <body>
+                <ST>
+                  <xhtml:p><![CDATA[
+Fan_Cmd := TRUE;
+IgnTransformer := TRUE;
+GasValve_Pilot := Burner_Permit;
+T_IgnSafety(IN := TRUE, PT := T#5s);
+]]></xhtml:p>
+                </ST>
+            </body>
+          </action>
+          <action name="A_Fire">
+            <body>
+                <ST>
+                  <xhtml:p><![CDATA[
+Fan_Cmd := TRUE;
+GasValve_Pilot := Burner_Permit;
+GasValve_Main := Burner_Permit;
+]]></xhtml:p>
+                </ST>
+            </body>
+          </action>
+          <action name="A_PostPurge">
+            <body>
+                <ST>
+                  <xhtml:p><![CDATA[
+Fan_Cmd := TRUE;
+T_PostPurge(IN := TRUE, PT := T#15s);
+]]></xhtml:p>
+                </ST>
+            </body>
+          </action>
+          <action name="A_Lockout">
+            <body>
+                <ST>
+                  <xhtml:p><![CDATA[
+Lockout_Lamp := TRUE;
+]]></xhtml:p>
+                </ST>
+            </body>
+          </action>
+        </actions>
+        <body>
+          <SFC>
+            <step localId="1" name="Idle" initialStep="true">
+              <position x="100" y="30"/>
+              <connectionPointOut formalParameter=""/>
+            </step>
+            <transition localId="2">
+              <position x="100" y="60"/>
+              <connectionPointIn>
+                <connection refLocalId="1"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="c2">
+                  <ST>
+                    <xhtml:p><![CDATA[
+Heat_Request AND Burner_Permit AND NOT Flame_Detected
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <step localId="3" name="PrePurge" initialStep="false">
+              <position x="100" y="90"/>
+              <connectionPointIn>
+                <connection refLocalId="2"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+            </step>
+            <selectionDivergence localId="4">
+              <position x="100" y="120"/>
+              <connectionPointIn>
+                <connection refLocalId="3"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+              <connectionPointOut formalParameter=""/>
+            </selectionDivergence>
+            <transition localId="5">
+              <position x="100" y="150"/>
+              <connectionPointIn>
+                <connection refLocalId="4"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="c5">
+                  <ST>
+                    <xhtml:p><![CDATA[
+T_Purge.Q AND PSL_Air_OK
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <transition localId="6">
+              <position x="100" y="180"/>
+              <connectionPointIn>
+                <connection refLocalId="4"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="c6">
+                  <ST>
+                    <xhtml:p><![CDATA[
+T_Purge.Q AND NOT PSL_Air_OK
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <step localId="7" name="AirFail" initialStep="false">
+              <position x="100" y="210"/>
+              <connectionPointIn>
+                <connection refLocalId="6"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+            </step>
+            <transition localId="8">
+              <position x="100" y="240"/>
+              <connectionPointIn>
+                <connection refLocalId="7"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="c8">
+                  <ST>
+                    <xhtml:p><![CDATA[
+LockoutReset
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <jumpStep localId="9" targetName="Idle">
+              <position x="100" y="270"/>
+              <connectionPointIn>
+                <connection refLocalId="8"/>
+              </connectionPointIn>
+            </jumpStep>
+            <step localId="10" name="Ignition" initialStep="false">
+              <position x="100" y="300"/>
+              <connectionPointIn>
+                <connection refLocalId="5"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+            </step>
+            <selectionDivergence localId="11">
+              <position x="100" y="330"/>
+              <connectionPointIn>
+                <connection refLocalId="10"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+              <connectionPointOut formalParameter=""/>
+            </selectionDivergence>
+            <transition localId="12">
+              <position x="100" y="360"/>
+              <connectionPointIn>
+                <connection refLocalId="11"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="c12">
+                  <ST>
+                    <xhtml:p><![CDATA[
+Flame_Detected
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <transition localId="13">
+              <position x="100" y="390"/>
+              <connectionPointIn>
+                <connection refLocalId="11"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="c13">
+                  <ST>
+                    <xhtml:p><![CDATA[
+T_IgnSafety.Q AND NOT Flame_Detected
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <step localId="14" name="MainFlame" initialStep="false">
+              <position x="100" y="420"/>
+              <connectionPointIn>
+                <connection refLocalId="12"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+            </step>
+            <step localId="15" name="Lockout" initialStep="false">
+              <position x="100" y="450"/>
+              <connectionPointIn>
+                <connection refLocalId="13"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+            </step>
+            <selectionDivergence localId="16">
+              <position x="100" y="480"/>
+              <connectionPointIn>
+                <connection refLocalId="14"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+              <connectionPointOut formalParameter=""/>
+            </selectionDivergence>
+            <transition localId="17">
+              <position x="100" y="510"/>
+              <connectionPointIn>
+                <connection refLocalId="16"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="c17">
+                  <ST>
+                    <xhtml:p><![CDATA[
+NOT Heat_Request
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <transition localId="18">
+              <position x="100" y="540"/>
+              <connectionPointIn>
+                <connection refLocalId="16"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="c18">
+                  <ST>
+                    <xhtml:p><![CDATA[
+NOT Flame_Detected OR NOT Burner_Permit
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <jumpStep localId="19" targetName="Lockout">
+              <position x="100" y="570"/>
+              <connectionPointIn>
+                <connection refLocalId="18"/>
+              </connectionPointIn>
+            </jumpStep>
+            <step localId="20" name="PostPurge" initialStep="false">
+              <position x="100" y="600"/>
+              <connectionPointIn>
+                <connection refLocalId="17"/>
+              </connectionPointIn>
+              <connectionPointOut formalParameter=""/>
+            </step>
+            <transition localId="21">
+              <position x="100" y="630"/>
+              <connectionPointIn>
+                <connection refLocalId="20"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="c21">
+                  <ST>
+                    <xhtml:p><![CDATA[
+T_PostPurge.Q
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <jumpStep localId="22" targetName="Idle">
+              <position x="100" y="660"/>
+              <connectionPointIn>
+                <connection refLocalId="21"/>
+              </connectionPointIn>
+            </jumpStep>
+            <transition localId="23">
+              <position x="100" y="690"/>
+              <connectionPointIn>
+                <connection refLocalId="15"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <condition>
+                <inline name="c23">
+                  <ST>
+                    <xhtml:p><![CDATA[
+LockoutReset AND NOT Flame_Detected
+]]></xhtml:p>
+                  </ST>
+                </inline>
+              </condition>
+            </transition>
+            <jumpStep localId="24" targetName="Idle">
+              <position x="100" y="720"/>
+              <connectionPointIn>
+                <connection refLocalId="23"/>
+              </connectionPointIn>
+            </jumpStep>
+            <actionBlock localId="25">
+              <position x="100" y="750"/>
+              <connectionPointIn>
+                <connection refLocalId="3"/>
+              </connectionPointIn>
+              <action localId="1250" qualifier="N">
+                <position x="0" y="0"/>
+                <reference name="A_Purge"/>
+              </action>
+            </actionBlock>
+            <actionBlock localId="26">
+              <position x="100" y="780"/>
+              <connectionPointIn>
+                <connection refLocalId="10"/>
+              </connectionPointIn>
+              <action localId="1260" qualifier="N">
+                <position x="0" y="0"/>
+                <reference name="A_Ignite"/>
+              </action>
+            </actionBlock>
+            <actionBlock localId="27">
+              <position x="100" y="810"/>
+              <connectionPointIn>
+                <connection refLocalId="14"/>
+              </connectionPointIn>
+              <action localId="1270" qualifier="N">
+                <position x="0" y="0"/>
+                <reference name="A_Fire"/>
+              </action>
+            </actionBlock>
+            <actionBlock localId="28">
+              <position x="100" y="840"/>
+              <connectionPointIn>
+                <connection refLocalId="20"/>
+              </connectionPointIn>
+              <action localId="1280" qualifier="N">
+                <position x="0" y="0"/>
+                <reference name="A_PostPurge"/>
+              </action>
+            </actionBlock>
+            <actionBlock localId="29">
+              <position x="100" y="870"/>
+              <connectionPointIn>
+                <connection refLocalId="15"/>
+              </connectionPointIn>
+              <action localId="1290" qualifier="N">
+                <position x="0" y="0"/>
+                <reference name="A_Lockout"/>
+              </action>
+            </actionBlock>
+            <actionBlock localId="30">
+              <position x="100" y="900"/>
+              <connectionPointIn>
+                <connection refLocalId="7"/>
+              </connectionPointIn>
+              <action localId="1300" qualifier="N">
+                <position x="0" y="0"/>
+                <reference name="A_Lockout"/>
+              </action>
+            </actionBlock>
+          </SFC>
+        </body>
+      </pou>
+      <pou name="BMS_Safety" pouType="program">
+        <interface>
+          <localVars>
+              <variable name="T_FlameLoss">
+                <type><derived name="TON"/></type>
+              </variable>
+          </localVars>
+        </interface>
+        <body>
+          <LD>
+            <leftPowerRail localId="1">
+              <position x="100" y="30"/>
+              <connectionPointOut formalParameter=""/>
+            </leftPowerRail>
+            <contact localId="2" negated="false" edge="none">
+              <position x="100" y="60"/>
+              <connectionPointIn>
+                <connection refLocalId="1"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>EStop_OK</variable>
+            </contact>
+            <contact localId="3" negated="true" edge="none">
+              <position x="100" y="90"/>
+              <connectionPointIn>
+                <connection refLocalId="2"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>Boiler_Trip</variable>
+            </contact>
+            <coil localId="4" negated="false" storage="none">
+              <position x="100" y="120"/>
+              <connectionPointIn>
+                <connection refLocalId="3"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>Burner_Permit</variable>
+            </coil>
+            <rightPowerRail localId="5">
+              <position x="100" y="150"/>
+              <connectionPointIn>
+                <connection refLocalId="4"/>
+              </connectionPointIn>
+            </rightPowerRail>
+            <leftPowerRail localId="6">
+              <position x="100" y="180"/>
+              <connectionPointOut formalParameter=""/>
+            </leftPowerRail>
+            <contact localId="7" negated="false" edge="none">
+              <position x="100" y="210"/>
+              <connectionPointIn>
+                <connection refLocalId="6"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>Flame_Fault</variable>
+            </contact>
+            <contact localId="8" negated="false" edge="none">
+              <position x="100" y="240"/>
+              <connectionPointIn>
+                <connection refLocalId="6"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>HiLimit_Trip</variable>
+            </contact>
+            <contact localId="9" negated="false" edge="none">
+              <position x="100" y="270"/>
+              <connectionPointIn>
+                <connection refLocalId="6"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>LowWater_Trip</variable>
+            </contact>
+            <coil localId="10" negated="false" storage="none">
+              <position x="100" y="300"/>
+              <connectionPointIn>
+                <connection refLocalId="7"/>
+                <connection refLocalId="8"/>
+                <connection refLocalId="9"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>Boiler_Trip</variable>
+            </coil>
+            <rightPowerRail localId="11">
+              <position x="100" y="330"/>
+              <connectionPointIn>
+                <connection refLocalId="10"/>
+              </connectionPointIn>
+            </rightPowerRail>
+            <leftPowerRail localId="12">
+              <position x="100" y="360"/>
+              <connectionPointOut formalParameter=""/>
+            </leftPowerRail>
+            <contact localId="13" negated="false" edge="none">
+              <position x="100" y="390"/>
+              <connectionPointIn>
+                <connection refLocalId="12"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>GasValve_Main</variable>
+            </contact>
+            <contact localId="14" negated="true" edge="none">
+              <position x="100" y="420"/>
+              <connectionPointIn>
+                <connection refLocalId="13"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>Flame_Detected</variable>
+            </contact>
+            <inVariable localId="15">
+              <position x="100" y="450"/>
+              <connectionPointOut/>
+              <expression>T#2s</expression>
+            </inVariable>
+            <block localId="16" typeName="TON" instanceName="T_FlameLoss">
+              <position x="100" y="480"/>
+              <inputVariables>
+                <variable formalParameter="IN">
+                  <connectionPointIn>
+                    <connection refLocalId="14"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="PT">
+                  <connectionPointIn>
+                    <connection refLocalId="15"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="Q">
+                  <connectionPointOut/>
+                </variable>
+                <variable formalParameter="ET">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <coil localId="17" negated="false" storage="set">
+              <position x="100" y="510"/>
+              <connectionPointIn>
+                <connection refLocalId="16" formalParameter="Q"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>Flame_Fault</variable>
+            </coil>
+            <rightPowerRail localId="18">
+              <position x="100" y="540"/>
+              <connectionPointIn>
+                <connection refLocalId="17"/>
+              </connectionPointIn>
+            </rightPowerRail>
+            <leftPowerRail localId="19">
+              <position x="100" y="570"/>
+              <connectionPointOut formalParameter=""/>
+            </leftPowerRail>
+            <contact localId="20" negated="false" edge="none">
+              <position x="100" y="600"/>
+              <connectionPointIn>
+                <connection refLocalId="19"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>LockoutReset</variable>
+            </contact>
+            <contact localId="21" negated="true" edge="none">
+              <position x="100" y="630"/>
+              <connectionPointIn>
+                <connection refLocalId="20"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>Flame_Detected</variable>
+            </contact>
+            <coil localId="22" negated="false" storage="reset">
+              <position x="100" y="660"/>
+              <connectionPointIn>
+                <connection refLocalId="21"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>Flame_Fault</variable>
+            </coil>
+            <rightPowerRail localId="23">
+              <position x="100" y="690"/>
+              <connectionPointIn>
+                <connection refLocalId="22"/>
+              </connectionPointIn>
+            </rightPowerRail>
+          </LD>
+        </body>
+      </pou>
+      <pou name="BMS_Limits" pouType="program">
+        <interface>
+          <localVars>
+              <variable name="T_LowWater">
+                <type><derived name="TON"/></type>
+              </variable>
+          </localVars>
+        </interface>
+        <body>
+          <ST>
+            <xhtml:p><![CDATA[
+T_LowWater(IN := WaterPress_PV < WaterPressLoLoSP, PT := T#2s);
+LowWater_Trip := T_LowWater.Q;
+IF WaterTemp_PV > HiLimitTempSP THEN
+    HiLimit_Trip := TRUE;
+END_IF;
+IF LockoutReset AND WaterTemp_PV < HiLimitTempSP - 10.0 THEN
+    HiLimit_Trip := FALSE;
+END_IF;
+Alm_HiLimit := HiLimit_Trip;
+Alm_LowWaterPress := WaterPress_PV < WaterPressLoLoSP + 0.5;
+Alm_FlameFail := Flame_Fault;
+]]></xhtml:p>
+          </ST>
+        </body>
+      </pou>
+      <pou name="TempControl" pouType="program">
+        <interface>
+        </interface>
+        <body>
+          <ST>
+            <xhtml:p><![CDATA[
+CASE Heat_Mode OF
+    0:
+        Heat_Request := FALSE;
+    1:
+        IF WaterTemp_PV < WaterTempSP - Hysteresis THEN
+            Heat_Request := TRUE;
+        ELSIF WaterTemp_PV > WaterTempSP THEN
+            Heat_Request := FALSE;
+        END_IF;
+    2:
+        Heat_Request := Demand_On;
+END_CASE;
+]]></xhtml:p>
+          </ST>
+        </body>
+      </pou>
+    </pous>
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="Config0">
+        <resource name="Res0">
+          <task name="Main" interval="T#20ms" priority="1">
+            <pouInstance name="iBMS_Safety" typeName="BMS_Safety"/>
+            <pouInstance name="iBMS_Limits" typeName="BMS_Limits"/>
+            <pouInstance name="iTempControl" typeName="TempControl"/>
+            <pouInstance name="iBMS_Seq" typeName="BMS_Seq"/>
+          </task>
+          <globalVars>
+            <variable name="Demand_On" address="%IX1.0">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>External heat demand contact (BMS)</xhtml:p></documentation>
+            </variable>
+            <variable name="Flame_Detected" address="%IX1.1">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>UV flame scanner relay</xhtml:p></documentation>
+            </variable>
+            <variable name="PSL_Air_OK" address="%IX1.2">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Combustion air pressure switch made</xhtml:p></documentation>
+            </variable>
+            <variable name="GasPressLo_OK" address="%IX1.3">
+              <type><BOOL/></type>
+              <addData>
+                <data name="urn:plc-lens:role" handleUnknown="discard">
+                  <role>protection</role>
+                </data>
+              </addData>
+              <documentation><xhtml:p>Gas supply low pressure switch healthy</xhtml:p></documentation>
+            </variable>
+            <variable name="LockoutReset" address="%IX1.4">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Lockout reset button</xhtml:p></documentation>
+            </variable>
+            <variable name="EStop_OK" address="%IX1.5">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Boiler house emergency stop healthy</xhtml:p></documentation>
+            </variable>
+            <variable name="WaterTemp_PV" address="%ID24">
+              <type><REAL/></type>
+              <documentation><xhtml:p>Boiler flow water temperature, degC</xhtml:p></documentation>
+            </variable>
+            <variable name="WaterPress_PV" address="%ID22">
+              <type><REAL/></type>
+              <documentation><xhtml:p>Boiler water pressure, bar</xhtml:p></documentation>
+            </variable>
+            <variable name="Fan_Cmd" address="%QX1.0">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Combustion fan</xhtml:p></documentation>
+            </variable>
+            <variable name="IgnTransformer" address="%QX1.1">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Ignition transformer</xhtml:p></documentation>
+            </variable>
+            <variable name="GasValve_Main" address="%QX1.2">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Main gas valve</xhtml:p></documentation>
+            </variable>
+            <variable name="GasValve_Pilot" address="%QX1.3">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Pilot gas valve</xhtml:p></documentation>
+            </variable>
+            <variable name="Lockout_Lamp" address="%QX1.4">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Burner lockout lamp</xhtml:p></documentation>
+            </variable>
+            <variable name="Burner_Permit">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>All safety conditions for firing are met</xhtml:p></documentation>
+            </variable>
+            <variable name="Boiler_Trip">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Any boiler trip</xhtml:p></documentation>
+            </variable>
+            <variable name="Flame_Fault">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Flame lost while the main valve was open (latched)</xhtml:p></documentation>
+            </variable>
+            <variable name="HiLimit_Trip">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Water high-limit temperature trip (latched)</xhtml:p></documentation>
+            </variable>
+            <variable name="LowWater_Trip">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Low water pressure trip</xhtml:p></documentation>
+            </variable>
+            <variable name="Heat_Request">
+              <type><BOOL/></type>
+              <documentation><xhtml:p>Burner heat demand from the temperature controller</xhtml:p></documentation>
+            </variable>
+            <variable name="Heat_Mode">
+              <type><INT/></type>
+              <initialValue><simpleValue value="1"/></initialValue>
+              <documentation><xhtml:p>0 = off, 1 = own thermostat, 2 = external demand</xhtml:p></documentation>
+            </variable>
+            <variable name="Alm_FlameFail">
+              <type><BOOL/></type>
+              <addData>
+                <data name="urn:plc-lens:alarm" handleUnknown="discard">
+                  <alarm priority="high" message="Flame failure - burner locked out"/>
+                </data>
+              </addData>
+            </variable>
+            <variable name="Alm_HiLimit">
+              <type><BOOL/></type>
+              <addData>
+                <data name="urn:plc-lens:alarm" handleUnknown="discard">
+                  <alarm priority="high" message="Water temperature high limit"/>
+                </data>
+              </addData>
+            </variable>
+            <variable name="Alm_LowWaterPress">
+              <type><BOOL/></type>
+              <addData>
+                <data name="urn:plc-lens:alarm" handleUnknown="discard">
+                  <alarm priority="low" message="Water pressure low"/>
+                </data>
+              </addData>
+            </variable>
+          </globalVars>
+          <globalVars constant="true">
+            <variable name="WaterTempSP">
+              <type><REAL/></type>
+              <initialValue><simpleValue value="70.0"/></initialValue>
+              <documentation><xhtml:p>Flow temperature setpoint, degC</xhtml:p></documentation>
+            </variable>
+            <variable name="Hysteresis">
+              <type><REAL/></type>
+              <initialValue><simpleValue value="5.0"/></initialValue>
+              <documentation><xhtml:p>Burner on below setpoint minus this, K</xhtml:p></documentation>
+            </variable>
+            <variable name="HiLimitTempSP">
+              <type><REAL/></type>
+              <initialValue><simpleValue value="98.0"/></initialValue>
+              <documentation><xhtml:p>High limit trip temperature, degC</xhtml:p></documentation>
+            </variable>
+            <variable name="WaterPressLoLoSP">
+              <type><REAL/></type>
+              <initialValue><simpleValue value="0.8"/></initialValue>
+              <documentation><xhtml:p>Low water pressure trip, bar</xhtml:p></documentation>
+            </variable>
+          </globalVars>
+        </resource>
+      </configuration>
+    </configurations>
+  </instances>
+</project>

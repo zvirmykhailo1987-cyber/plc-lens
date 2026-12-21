@@ -1,0 +1,581 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0201" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <fileHeader companyName="plc-lens synthetic samples" productName="plc-lens" productVersion="0.1" creationDateTime="2026-12-01T08:00:00"/>
+  <contentHeader name="TankLevel" version="1" modificationDateTime="2026-12-01T08:00:00">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1"/>
+      </fbd>
+      <ld>
+        <scaling x="1" y="1"/>
+      </ld>
+      <sfc>
+        <scaling x="1" y="1"/>
+      </sfc>
+    </coordinateInfo>
+  </contentHeader>
+  <types>
+    <dataTypes/>
+    <pous>
+      <pou name="Protections" pouType="program">
+        <interface/>
+        <body>
+          <FBD>
+            <inVariable localId="1">
+              <position x="140" y="20"/>
+              <connectionPointOut/>
+              <expression>Level_PV</expression>
+            </inVariable>
+            <inVariable localId="2">
+              <position x="140" y="50"/>
+              <connectionPointOut/>
+              <expression>HiHiSP</expression>
+            </inVariable>
+            <block localId="3" typeName="GT">
+              <position x="140" y="80"/>
+              <inputVariables>
+                <variable formalParameter="IN1">
+                  <connectionPointIn>
+                    <connection refLocalId="1"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="IN2">
+                  <connectionPointIn>
+                    <connection refLocalId="2"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OUT">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="4">
+              <position x="100" y="80"/>
+              <connectionPointOut/>
+              <expression>LSHH_Tank</expression>
+            </inVariable>
+            <block localId="5" typeName="OR">
+              <position x="170" y="110"/>
+              <inputVariables>
+                <variable formalParameter="IN1">
+                  <connectionPointIn>
+                    <connection refLocalId="3" formalParameter="OUT"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="IN2">
+                  <connectionPointIn>
+                    <connection refLocalId="4"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OUT">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="6" negated="false">
+              <position x="260" y="110"/>
+              <connectionPointIn>
+                <connection refLocalId="5" formalParameter="OUT"/>
+              </connectionPointIn>
+              <expression>HiHiTrip</expression>
+            </outVariable>
+            <inVariable localId="7">
+              <position x="100" y="140"/>
+              <connectionPointOut/>
+              <expression>Level_PV</expression>
+            </inVariable>
+            <inVariable localId="8">
+              <position x="100" y="170"/>
+              <connectionPointOut/>
+              <expression>LoLoSP</expression>
+            </inVariable>
+            <block localId="9" typeName="LT">
+              <position x="170" y="200"/>
+              <inputVariables>
+                <variable formalParameter="IN1">
+                  <connectionPointIn>
+                    <connection refLocalId="7"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="IN2">
+                  <connectionPointIn>
+                    <connection refLocalId="8"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OUT">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="10" negated="false">
+              <position x="260" y="200"/>
+              <connectionPointIn>
+                <connection refLocalId="9" formalParameter="OUT"/>
+              </connectionPointIn>
+              <expression>LoLoTrip</expression>
+            </outVariable>
+            <inVariable localId="11">
+              <position x="100" y="230"/>
+              <connectionPointOut/>
+              <expression>Temp_PV</expression>
+            </inVariable>
+            <inVariable localId="12">
+              <position x="100" y="260"/>
+              <connectionPointOut/>
+              <expression>OverTempSP</expression>
+            </inVariable>
+            <block localId="13" typeName="GT">
+              <position x="170" y="290"/>
+              <inputVariables>
+                <variable formalParameter="IN1">
+                  <connectionPointIn>
+                    <connection refLocalId="11"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="IN2">
+                  <connectionPointIn>
+                    <connection refLocalId="12"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OUT">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="14" negated="false">
+              <position x="260" y="290"/>
+              <connectionPointIn>
+                <connection refLocalId="13" formalParameter="OUT"/>
+              </connectionPointIn>
+              <expression>OverTempTrip</expression>
+            </outVariable>
+            <inVariable localId="15">
+              <position x="140" y="320"/>
+              <connectionPointOut/>
+              <expression>Level_PV</expression>
+            </inVariable>
+            <inVariable localId="16">
+              <position x="140" y="350"/>
+              <connectionPointOut/>
+              <expression>25.0</expression>
+            </inVariable>
+            <block localId="17" typeName="GT">
+              <position x="140" y="380"/>
+              <inputVariables>
+                <variable formalParameter="IN1">
+                  <connectionPointIn>
+                    <connection refLocalId="15"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="IN2">
+                  <connectionPointIn>
+                    <connection refLocalId="16"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OUT">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="18">
+              <position x="100" y="380"/>
+              <connectionPointOut/>
+              <expression>EStop_OK</expression>
+            </inVariable>
+            <inVariable localId="19">
+              <position x="140" y="410"/>
+              <connectionPointOut/>
+              <expression>LoLoTrip</expression>
+            </inVariable>
+            <block localId="20" typeName="NOT">
+              <position x="140" y="440"/>
+              <inputVariables>
+                <variable formalParameter="IN">
+                  <connectionPointIn>
+                    <connection refLocalId="19"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OUT">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <block localId="21" typeName="AND">
+              <position x="170" y="440"/>
+              <inputVariables>
+                <variable formalParameter="IN1">
+                  <connectionPointIn>
+                    <connection refLocalId="17" formalParameter="OUT"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="IN2">
+                  <connectionPointIn>
+                    <connection refLocalId="18"/>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="IN3">
+                  <connectionPointIn>
+                    <connection refLocalId="20" formalParameter="OUT"/>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OUT">
+                  <connectionPointOut/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="22" negated="false">
+              <position x="260" y="440"/>
+              <connectionPointIn>
+                <connection refLocalId="21" formalParameter="OUT"/>
+              </connectionPointIn>
+              <expression>HeaterPermit</expression>
+            </outVariable>
+            <inVariable localId="23">
+              <position x="60" y="470"/>
+              <connectionPointOut/>
+              <expression>HiHiTrip</expression>
+            </inVariable>
+            <outVariable localId="24" negated="false">
+              <position x="260" y="500"/>
+              <connectionPointIn>
+                <connection refLocalId="23"/>
+              </connectionPointIn>
+              <expression>Alm_HiHi</expression>
+            </outVariable>
+            <inVariable localId="25">
+              <position x="60" y="530"/>
+              <connectionPointOut/>
+              <expression>LoLoTrip</expression>
+            </inVariable>
+            <outVariable localId="26" negated="false">
+              <position x="260" y="560"/>
+              <connectionPointIn>
+                <connection refLocalId="25"/>
+              </connectionPointIn>
+              <expression>Alm_LoLo</expression>
+            </outVariable>
+            <inVariable localId="27">
+              <position x="60" y="590"/>
+              <connectionPointOut/>
+              <expression>OverTempTrip</expression>
+            </inVariable>
+            <outVariable localId="28" negated="false">
+              <position x="260" y="620"/>
+              <connectionPointIn>
+                <connection refLocalId="27"/>
+              </connectionPointIn>
+              <expression>Alm_OverTemp</expression>
+            </outVariable>
+          </FBD>
+        </body>
+      </pou>
+      <pou name="TankControl" pouType="program">
+        <interface/>
+        <body>
+          <ST>
+            <xhtml:p><![CDATA[
+(* Inlet valve: fill between the two setpoints, never above high-high *)
+IF Level_PV < FillStartSP AND NOT HiHiTrip THEN
+    InletValve := TRUE;
+END_IF;
+IF Level_PV > FillStopSP OR HiHiTrip OR NOT EStop_OK THEN
+    InletValve := FALSE;
+END_IF;
+
+(* Heater: hold the temperature, cut on overtemperature or low level *)
+IF Temp_PV < TempSP - 2.0 AND HeaterPermit THEN
+    Heater := TRUE;
+ELSIF Temp_PV > TempSP THEN
+    Heater := FALSE;
+END_IF;
+IF OverTempTrip OR LoLoTrip OR NOT EStop_OK THEN
+    Heater := FALSE;
+END_IF;
+]]></xhtml:p>
+          </ST>
+        </body>
+      </pou>
+      <pou name="OutletPumpCtrl" pouType="program">
+        <interface/>
+        <body>
+          <LD>
+            <leftPowerRail localId="1">
+              <position x="0" y="40"/>
+              <connectionPointOut formalParameter=""/>
+            </leftPowerRail>
+            <contact localId="2" negated="false" edge="none">
+              <position x="60" y="40"/>
+              <connectionPointIn>
+                <connection refLocalId="1"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>OutletPumpReq</variable>
+            </contact>
+            <contact localId="3" negated="false" edge="none">
+              <position x="140" y="40"/>
+              <connectionPointIn>
+                <connection refLocalId="2"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>EStop_OK</variable>
+            </contact>
+            <contact localId="4" negated="true" edge="none">
+              <position x="220" y="40"/>
+              <connectionPointIn>
+                <connection refLocalId="3"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>LoLoTrip</variable>
+            </contact>
+            <coil localId="5" negated="false" storage="none">
+              <position x="300" y="40"/>
+              <connectionPointIn>
+                <connection refLocalId="4"/>
+              </connectionPointIn>
+              <connectionPointOut/>
+              <variable>OutletPump</variable>
+            </coil>
+            <rightPowerRail localId="6">
+              <position x="420" y="40"/>
+              <connectionPointIn>
+                <connection refLocalId="5"/>
+              </connectionPointIn>
+            </rightPowerRail>
+          </LD>
+        </body>
+      </pou>
+    </pous>
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="Config0">
+        <resource name="Res0">
+          <task name="Fast" interval="T#20ms" priority="0">
+            <pouInstance name="iProtections" typeName="Protections"/>
+          </task>
+          <task name="Slow" interval="T#200ms" priority="5">
+            <pouInstance name="iOutletPumpCtrl" typeName="OutletPumpCtrl"/>
+            <pouInstance name="iTankControl" typeName="TankControl"/>
+          </task>
+          <globalVars>
+            <variable name="Level_PV" address="%ID0">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml:p>Tank level, %</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Temp_PV" address="%ID4">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml:p>Tank temperature, degC</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="EStop_OK" address="%IX2.0">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Emergency stop chain healthy</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="LSHH_Tank" address="%IX2.1">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Independent high-high level switch, TRUE = high-high</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="OutletPumpReq" address="%IX2.2">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Downstream asks for product</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="InletValve" address="%QX2.0">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Inlet solenoid valve</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="OutletPump" address="%QX2.1">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Outlet pump contactor</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Heater" address="%QX2.2">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Heater contactor</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="HiHiTrip">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>High-high level trip</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="LoLoTrip">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Low-low level trip, protects the outlet pump and the heater</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="OverTempTrip">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Overtemperature trip</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="HeaterPermit">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml:p>Heater may run</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="Alm_HiHi">
+              <type>
+                <BOOL/>
+              </type>
+              <addData>
+                <data name="urn:plc-lens:alarm" handleUnknown="discard">
+                  <alarm priority="high" message="Tank level high-high"/>
+                </data>
+              </addData>
+            </variable>
+            <variable name="Alm_LoLo">
+              <type>
+                <BOOL/>
+              </type>
+              <addData>
+                <data name="urn:plc-lens:alarm" handleUnknown="discard">
+                  <alarm priority="high" message="Tank level low-low"/>
+                </data>
+              </addData>
+            </variable>
+            <variable name="Alm_OverTemp">
+              <type>
+                <BOOL/>
+              </type>
+              <addData>
+                <data name="urn:plc-lens:alarm" handleUnknown="discard">
+                  <alarm priority="high" message="Tank overtemperature"/>
+                </data>
+              </addData>
+            </variable>
+          </globalVars>
+          <globalVars constant="true">
+            <variable name="FillStartSP">
+              <type>
+                <REAL/>
+              </type>
+              <initialValue>
+                <simpleValue value="40.0"/>
+              </initialValue>
+              <documentation>
+                <xhtml:p>Open the inlet below this level, %</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="FillStopSP">
+              <type>
+                <REAL/>
+              </type>
+              <initialValue>
+                <simpleValue value="80.0"/>
+              </initialValue>
+              <documentation>
+                <xhtml:p>Close the inlet above this level, %</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="HiHiSP">
+              <type>
+                <REAL/>
+              </type>
+              <initialValue>
+                <simpleValue value="90.0"/>
+              </initialValue>
+              <documentation>
+                <xhtml:p>High-high trip, %</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="LoLoSP">
+              <type>
+                <REAL/>
+              </type>
+              <initialValue>
+                <simpleValue value="10.0"/>
+              </initialValue>
+              <documentation>
+                <xhtml:p>Low-low trip, %</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="TempSP">
+              <type>
+                <REAL/>
+              </type>
+              <initialValue>
+                <simpleValue value="60.0"/>
+              </initialValue>
+              <documentation>
+                <xhtml:p>Temperature setpoint, degC</xhtml:p>
+              </documentation>
+            </variable>
+            <variable name="OverTempSP">
+              <type>
+                <REAL/>
+              </type>
+              <initialValue>
+                <simpleValue value="80.0"/>
+              </initialValue>
+              <documentation>
+                <xhtml:p>Overtemperature trip, degC</xhtml:p>
+              </documentation>
+            </variable>
+          </globalVars>
+        </resource>
+      </configuration>
+    </configurations>
+  </instances>
+</project>

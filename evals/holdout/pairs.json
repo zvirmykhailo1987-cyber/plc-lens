@@ -1,0 +1,448 @@
+{
+  "pairs": [
+    {
+      "id": "compressor-v1-v2",
+      "project": "compressor",
+      "old": "v1",
+      "new": "v2",
+      "note": "Commissioning tune: HiHi pressure trip lowered, load pressure lowered, drain open time longer, separator alarm raised to medium, new mechanical PSH added to the trip, discharge temperature alarm margin cut from 5 to 3 K.",
+      "expected": [
+        {
+          "kind": "setpoint_changed",
+          "path": "var:DischPressHiHiSP",
+          "severity": "high"
+        },
+        {
+          "kind": "setpoint_changed",
+          "path": "var:LoadPressSP",
+          "severity": "medium"
+        },
+        {
+          "kind": "timer_changed",
+          "path": "pou:CompControl/timer:T_DrainOpen",
+          "severity": "medium"
+        },
+        {
+          "kind": "alarm_changed",
+          "path": "alarm:Alm_SepFilter",
+          "severity": "low"
+        },
+        {
+          "kind": "io_added",
+          "path": "var:PSH_Disch",
+          "severity": "low"
+        },
+        {
+          "kind": "trip_added",
+          "path": "pou:Protection/out:Comp_Trip/term:PSH_Disch",
+          "severity": "low"
+        },
+        {
+          "kind": "setpoint_changed",
+          "path": "pou:Protection/out:Alm_HiDischTemp/term:DischTemp_PV,DischTempTripSP",
+          "severity": "critical"
+        }
+      ]
+    },
+    {
+      "id": "compressor-v2-v3",
+      "project": "compressor",
+      "old": "v2",
+      "new": "v3",
+      "note": "Nuisance oil-pressure trips: low-oil setpoint lowered and its delay doubled; overload taken out of the trip chain (still in the run permit); slow task 100->200 ms; spare output now drives a second cooler fan.",
+      "expected": [
+        {
+          "kind": "setpoint_changed",
+          "path": "var:OilPressLoSP",
+          "severity": "critical"
+        },
+        {
+          "kind": "timer_changed",
+          "path": "pou:Protection/timer:T_OilLo",
+          "severity": "high"
+        },
+        {
+          "kind": "trip_removed",
+          "path": "pou:Protection/out:Comp_Trip/term:Motor_OL",
+          "severity": "critical"
+        },
+        {
+          "kind": "task_changed",
+          "path": "task:Slow",
+          "severity": "medium"
+        },
+        {
+          "kind": "output_added",
+          "path": "pou:CompControl/out:Cooler_Fan2",
+          "severity": "medium"
+        }
+      ]
+    },
+    {
+      "id": "compressor-v3-v4",
+      "project": "compressor",
+      "old": "v3",
+      "new": "v4",
+      "note": "E-stop tag renamed, overload contact in the run permit inverted (thought NC wiring), pre-trip pressure alarm added, drain valve moved to a spare output, fan comparison GT->GE, oil alarm assignment deleted.",
+      "expected": [
+        {
+          "kind": "tag_renamed",
+          "path": "var:EStop_Healthy",
+          "severity": "low"
+        },
+        {
+          "kind": "contact_inverted",
+          "path": "pou:MotorStart/out:Run_Permit/term:Motor_OL",
+          "severity": "critical"
+        },
+        {
+          "kind": "alarm_added",
+          "path": "alarm:Alm_HiDischPress",
+          "severity": "low"
+        },
+        {
+          "kind": "io_remapped",
+          "path": "var:Drain_Valve",
+          "severity": "high"
+        },
+        {
+          "kind": "logic_changed",
+          "path": "pou:FanControl/out:Fan_Run",
+          "severity": "medium"
+        },
+        {
+          "kind": "output_removed",
+          "path": "pou:Protection/out:Alm_OilPress",
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "id": "boiler-v1-v2",
+      "project": "boiler",
+      "old": "v1",
+      "new": "v2",
+      "note": "High-limit trip raised 95->98 degC, pre-purge shortened 30->20 s, low water pressure alarm demoted to low, temperature input moved to another analog channel.",
+      "expected": [
+        {
+          "kind": "setpoint_changed",
+          "path": "var:HiLimitTempSP",
+          "severity": "high"
+        },
+        {
+          "kind": "timer_changed",
+          "path": "pou:BMS_Seq/timer:T_Purge",
+          "severity": "medium"
+        },
+        {
+          "kind": "alarm_changed",
+          "path": "alarm:Alm_LowWaterPress",
+          "severity": "medium"
+        },
+        {
+          "kind": "io_remapped",
+          "path": "var:WaterTemp_PV",
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "id": "boiler-v2-v3",
+      "project": "boiler",
+      "old": "v2",
+      "new": "v3",
+      "note": "New AirFail branch after pre-purge, gas low-pressure switch bypassed in the burner permit, low-pressure alarm margin widened, flow setpoint 75->70, flame-loss delay 1->2 s.",
+      "expected": [
+        {
+          "kind": "step_added",
+          "path": "pou:BMS_Seq/step:AirFail",
+          "severity": "medium"
+        },
+        {
+          "kind": "interlock_removed",
+          "path": "pou:BMS_Safety/out:Burner_Permit/term:GasPressLo_OK",
+          "severity": "critical"
+        },
+        {
+          "kind": "setpoint_changed",
+          "path": "pou:BMS_Limits/out:Alm_LowWaterPress/term:WaterPress_PV,WaterPressLoLoSP",
+          "severity": "high"
+        },
+        {
+          "kind": "setpoint_changed",
+          "path": "var:WaterTempSP",
+          "severity": "medium"
+        },
+        {
+          "kind": "timer_changed",
+          "path": "pou:BMS_Safety/timer:T_FlameLoss",
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "id": "boiler-v3-v4",
+      "project": "boiler",
+      "old": "v3",
+      "new": "v4",
+      "note": "Heat request tag renamed, fan feedback input added to the purge transition, minimum water pressure added to the start transition, low-low pressure trip lowered 0.8->0.6, post-purge on lockout, low-water timer comparison < -> <=, lockout reset contact inverted in the sequence.",
+      "expected": [
+        {
+          "kind": "tag_renamed",
+          "path": "var:HeatDemand",
+          "severity": "low"
+        },
+        {
+          "kind": "io_added",
+          "path": "var:Fan_Fb",
+          "severity": "low"
+        },
+        {
+          "kind": "interlock_added",
+          "path": "pou:BMS_Seq/transition:PrePurge->Ignition/term:Fan_Fb",
+          "severity": "low"
+        },
+        {
+          "kind": "interlock_added",
+          "path": "pou:BMS_Seq/transition:Idle->PrePurge/term:WaterPress_PV,WaterPressLoLoSP",
+          "severity": "low"
+        },
+        {
+          "kind": "setpoint_changed",
+          "path": "var:WaterPressLoLoSP",
+          "severity": "critical"
+        },
+        {
+          "kind": "step_changed",
+          "path": "pou:BMS_Seq/step:Lockout",
+          "severity": "medium"
+        },
+        {
+          "kind": "logic_changed",
+          "path": "pou:BMS_Limits/out:T_LowWater.IN",
+          "severity": "high"
+        },
+        {
+          "kind": "contact_inverted",
+          "path": "pou:BMS_Seq/transition:Lockout->Idle/term:LockoutReset",
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "id": "mixer-v1-v2",
+      "project": "mixer",
+      "old": "v1",
+      "new": "v2",
+      "note": "Over-temperature trip lowered 75->70, recipe A 400->420 kg, door switch dropped from the start transition, overload tag renamed.",
+      "expected": [
+        {
+          "kind": "setpoint_changed",
+          "path": "var:OverTempSP",
+          "severity": "high"
+        },
+        {
+          "kind": "setpoint_changed",
+          "path": "var:TargetA_kg",
+          "severity": "medium"
+        },
+        {
+          "kind": "interlock_removed",
+          "path": "pou:MixSeq/transition:Idle->DoseA/term:Door_Closed",
+          "severity": "critical"
+        },
+        {
+          "kind": "tag_renamed",
+          "path": "var:Agitator_OL",
+          "severity": "low"
+        }
+      ]
+    },
+    {
+      "id": "mixer-v2-v3",
+      "project": "mixer",
+      "old": "v2",
+      "new": "v3",
+      "note": "Scale settling check program added to the task, high level switch removed from the mixer trip, mix time 8->6 min, cleaning counter 20->25 batches, cleaning alarm raised to high.",
+      "expected": [
+        {
+          "kind": "pou_added",
+          "path": "pou:ScaleCheck",
+          "severity": "medium"
+        },
+        {
+          "kind": "task_changed",
+          "path": "task:Main",
+          "severity": "medium"
+        },
+        {
+          "kind": "trip_removed",
+          "path": "pou:MixerSafety/out:Mixer_Trip/term:LSH_Tank",
+          "severity": "critical"
+        },
+        {
+          "kind": "timer_changed",
+          "path": "pou:MixSeq/timer:T_Mix",
+          "severity": "medium"
+        },
+        {
+          "kind": "parameter_changed",
+          "path": "pou:HeatCtl/param:C_Clean.PV",
+          "severity": "medium"
+        },
+        {
+          "kind": "alarm_changed",
+          "path": "alarm:Alm_CIP_Due",
+          "severity": "low"
+        }
+      ]
+    },
+    {
+      "id": "mixer-v3-v4",
+      "project": "mixer",
+      "old": "v3",
+      "new": "v4",
+      "note": "Hold step removed, beacon program with its two I/O points removed, discharge-empty weight 5->2 kg, cleaning-due alarm deleted.",
+      "expected": [
+        {
+          "kind": "step_removed",
+          "path": "pou:MixSeq/step:Hold",
+          "severity": "high"
+        },
+        {
+          "kind": "pou_removed",
+          "path": "pou:Signals",
+          "severity": "high"
+        },
+        {
+          "kind": "task_changed",
+          "path": "task:Main",
+          "severity": "medium"
+        },
+        {
+          "kind": "io_removed",
+          "path": "var:LampTest_PB",
+          "severity": "high"
+        },
+        {
+          "kind": "io_removed",
+          "path": "var:Beacon",
+          "severity": "high"
+        },
+        {
+          "kind": "setpoint_changed",
+          "path": "pou:MixSeq/transition:Discharge->Idle/term:Weight_PV",
+          "severity": "medium"
+        },
+        {
+          "kind": "alarm_removed",
+          "path": "alarm:Alm_CIP_Due",
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "id": "mixer-v4-v5",
+      "project": "mixer",
+      "old": "v4",
+      "new": "v5",
+      "note": "Over-temperature comparison GT->GE, heater no longer cut on lost agitator permit, local e-stop added to the agitator permit, auto mode off after power-up, Heat_Mode INT->SINT.",
+      "expected": [
+        {
+          "kind": "logic_changed",
+          "path": "pou:MixerSafety/out:Mixer_Trip",
+          "severity": "high"
+        },
+        {
+          "kind": "trip_removed",
+          "path": "pou:HeatCtl/out:Heater_On/term:Agit_Permit",
+          "severity": "critical"
+        },
+        {
+          "kind": "io_added",
+          "path": "var:EStop_Mixer",
+          "severity": "low"
+        },
+        {
+          "kind": "interlock_added",
+          "path": "pou:MixerSafety/out:Agit_Permit/term:EStop_Mixer",
+          "severity": "low"
+        },
+        {
+          "kind": "value_changed",
+          "path": "var:Auto_Mode",
+          "severity": "low"
+        },
+        {
+          "kind": "type_changed",
+          "path": "var:Heat_Mode",
+          "severity": "medium"
+        }
+      ]
+    },
+    {
+      "id": "mixer-v2-v4",
+      "project": "mixer",
+      "old": "v2",
+      "new": "v4",
+      "note": "Jump over two site visits (v3 and v4 edits together).",
+      "expected": [
+        {
+          "kind": "pou_added",
+          "path": "pou:ScaleCheck",
+          "severity": "medium"
+        },
+        {
+          "kind": "task_changed",
+          "path": "task:Main",
+          "severity": "medium"
+        },
+        {
+          "kind": "trip_removed",
+          "path": "pou:MixerSafety/out:Mixer_Trip/term:LSH_Tank",
+          "severity": "critical"
+        },
+        {
+          "kind": "timer_changed",
+          "path": "pou:MixSeq/timer:T_Mix",
+          "severity": "medium"
+        },
+        {
+          "kind": "parameter_changed",
+          "path": "pou:HeatCtl/param:C_Clean.PV",
+          "severity": "medium"
+        },
+        {
+          "kind": "step_removed",
+          "path": "pou:MixSeq/step:Hold",
+          "severity": "high"
+        },
+        {
+          "kind": "pou_removed",
+          "path": "pou:Signals",
+          "severity": "high"
+        },
+        {
+          "kind": "io_removed",
+          "path": "var:LampTest_PB",
+          "severity": "high"
+        },
+        {
+          "kind": "io_removed",
+          "path": "var:Beacon",
+          "severity": "high"
+        },
+        {
+          "kind": "setpoint_changed",
+          "path": "pou:MixSeq/transition:Discharge->Idle/term:Weight_PV",
+          "severity": "medium"
+        },
+        {
+          "kind": "alarm_removed",
+          "path": "alarm:Alm_CIP_Due",
+          "severity": "high"
+        }
+      ]
+    }
+  ]
+}
