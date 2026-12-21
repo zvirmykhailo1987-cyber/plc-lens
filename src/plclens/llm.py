@@ -430,6 +430,7 @@ def gate_claim(
 def _known(project: Project, extra: Project | None = None) -> set[str]:
     names: set[str] = set()
     for p in [project, *([extra] if extra else [])]:
+        names.add(p.name)  # the project's own name is not an invented tag
         for v in p.all_variables():
             names.add(v.name)
         for pou in p.pous.values():

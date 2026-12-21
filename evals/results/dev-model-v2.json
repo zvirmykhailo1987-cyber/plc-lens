@@ -1,0 +1,127 @@
+{
+ "set": "dev",
+ "model": "ollama/qwen2.5:3b-instruct",
+ "change_notes": {
+  "claims": 46,
+  "citation_validity": {
+   "k": 41,
+   "n": 46,
+   "value": 0.8913,
+   "wilson95": [
+    0.7696,
+    0.9527
+   ]
+  },
+  "kept_by_gate": {
+   "k": 37,
+   "n": 46,
+   "value": 0.8043,
+   "wilson95": [
+    0.6683,
+    0.8935
+   ]
+  },
+  "model_calls": 15,
+  "repairs": 0,
+  "failed_answers": 0,
+  "faithfulness": {
+   "k": 35,
+   "n": 37,
+   "value": 0.9459,
+   "wilson95": [
+    0.823,
+    0.985
+   ]
+  },
+  "coverage": {
+   "k": 37,
+   "n": 46,
+   "value": 0.8043,
+   "wilson95": [
+    0.6683,
+    0.8935
+   ]
+  },
+  "faithful_of_all_changes": {
+   "k": 35,
+   "n": 46,
+   "value": 0.7609,
+   "wilson95": [
+    0.6206,
+    0.8609
+   ]
+  }
+ },
+ "pou_explanations": {
+  "claims": 50,
+  "citation_validity": {
+   "k": 50,
+   "n": 50,
+   "value": 1.0,
+   "wilson95": [
+    0.9286,
+    1.0
+   ]
+  },
+  "kept_by_gate": {
+   "k": 36,
+   "n": 50,
+   "value": 0.72,
+   "wilson95": [
+    0.5833,
+    0.8253
+   ]
+  },
+  "model_calls": 7,
+  "repairs": 0,
+  "failed_answers": 0
+ },
+ "io_table": {
+  "claims": 33,
+  "citation_validity": {
+   "k": 33,
+   "n": 33,
+   "value": 1.0,
+   "wilson95": [
+    0.8957,
+    1.0
+   ]
+  },
+  "kept_by_gate": {
+   "k": 32,
+   "n": 33,
+   "value": 0.9697,
+   "wilson95": [
+    0.8468,
+    0.9946
+   ]
+  },
+  "model_calls": 3,
+  "repairs": 0,
+  "failed_answers": 0
+ },
+ "dropped_by_reason": {
+  "names ...": 13,
+  "cites a path that does not exist": 5,
+  "states ...": 5,
+  "says ... (polarity)": 1
+ },
+ "unfaithful": [
+  {
+   "pair": "pump_station-v3-v4",
+   "kind": "contact_inverted",
+   "path": "pou:PumpCtrl/out:Pump1_Run/term:EStop_OK",
+   "why": "does not say the contact was inverted",
+   "text": "The EStop_OK signal has changed from a protection signal that indicates the system is safe (before) to one that indicates an emergency stop condition (after). This can cause unexpected behavior in systems dependent on this signal, such as stopping pumps or initiating other safety measures. Before restarting, test all safety interlocks and ensure they are functioning correctly with the new logic."
+  },
+  {
+   "pair": "pump_station-v4-v5",
+   "kind": "io_remapped",
+   "path": "var:Pump1_Run",
+   "why": "leaves out the old value %QX0.0",
+   "text": "The field wiring for the Pump1_Run variable has been updated to match a new address, which must be verified and corrected. This change could affect how the pump is controlled based on its current status."
+  }
+ ],
+ "model_seconds": 5512.7,
+ "cost_usd": 0
+}

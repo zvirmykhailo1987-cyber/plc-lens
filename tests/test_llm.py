@@ -261,3 +261,8 @@ def test_pou_and_io_with_template_and_fake() -> None:
     f2 = Fake([{"rows": [{"path": point, "purpose": "A field signal.", "cites": [point]}]}])
     g2 = explain_io(f2, p)
     assert g2.raw_claims == 1
+
+
+def test_project_name_is_not_an_invented_tag() -> None:
+    p = sample("tank_level", "v1")
+    assert p.name in llm._known(p)

@@ -237,7 +237,7 @@ def main(argv: list[str] | None = None) -> int:
         name = "holdout-model.json" if a.model else "holdout.json"
         f = folder / name
         if f.exists():
-            print(f"{f} exists: the first run happened already and is never rewritten", file=sys.stderr)
+            print(f"{f} exists: this run happened already and is never rewritten", file=sys.stderr)
             return 2
         folder.mkdir(parents=True, exist_ok=True)
         f.write_text(text, encoding="utf-8", newline="\n")

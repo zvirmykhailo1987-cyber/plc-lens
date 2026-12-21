@@ -41,6 +41,15 @@
     0.9229,
     1.0
    ]
+  },
+  "faithful_of_all_changes": {
+   "k": 46,
+   "n": 46,
+   "value": 1.0,
+   "wilson95": [
+    0.9229,
+    1.0
+   ]
   }
  },
  "pou_explanations": {
