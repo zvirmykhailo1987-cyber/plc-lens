@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      PLCLENS_REPLAY_ONLY: "1"   # model answers come from evals/cassettes; CI never calls a model and costs $0
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: lint
+        run: ruff format --check . && ruff check .
+      - name: types
+        run: mypy
+      - name: samples are what the generator writes
+        run: python scripts/make_samples.py --check
+      - name: tests (coverage gate in pyproject)
+        run: pytest -q --cov=plclens
+      - name: held-out first run is untouched
+        working-directory: evals/holdout/first_run
+        run: sha256sum -c FIRST_RUN.sha256
+      - name: eval gate (results must be reproduced exactly)
+        run: |
+          python -m plclens.evals --set dev --out evals/results/dev.json --verify
+          python -m plclens.evals --set holdout --out evals/results/holdout-after.json --verify
+          python -m plclens.evals --set dev --model template --out evals/results/dev-template.json --verify
+          python -m plclens.evals --set holdout --model template --out evals/results/holdout-template.json --verify
+          python -m plclens.evals --set dev --model ollama/qwen2.5:3b-instruct --out evals/results/dev-model.json --verify
+          python -m plclens.evals --set holdout --model ollama/qwen2.5:3b-instruct --out evals/results/holdout-model-after.json --verify

@@ -115,8 +115,9 @@ class ReplayMissing(RuntimeError):
 class Cassette:
     """Records every call of a model client to evals/cassettes; replays it when the same request comes again."""
 
-    def __init__(self, inner: Client, folder: Path = CASSETTES) -> None:
+    def __init__(self, inner: Client, folder: Path = CASSETTES, replay_only: bool | None = None) -> None:
         self.inner = inner
+        self.replay_only = replay_only
         self.name = inner.name
         self.folder = folder
         self.calls = 0
@@ -136,7 +137,7 @@ class Cassette:
             data = json.loads(f.read_text(encoding="utf-8"))
             self.seconds += float(data.get("seconds", 0.0))
             return str(data["response"])
-        if os.environ.get("PLCLENS_REPLAY_ONLY") == "1":
+        if self.replay_only or (self.replay_only is None and os.environ.get("PLCLENS_REPLAY_ONLY") == "1"):
             raise ReplayMissing(f"no cassette {f.name} for {self.name} and PLCLENS_REPLAY_ONLY=1")
         t0 = time.perf_counter()
         out = self.inner.complete(system, user, schema, history)
@@ -223,13 +224,13 @@ class TemplateClient:
         raise NotImplementedError("the template client is used directly, not through prompts")
 
 
-def client_from_name(name: str) -> Client:
+def client_from_name(name: str, replay_only: bool | None = None) -> Client:
     if name == "template":
         return TemplateClient()
     if name.startswith("ollama/"):
-        return Cassette(OllamaClient(name.split("/", 1)[1]))
+        return Cassette(OllamaClient(name.split("/", 1)[1]), replay_only=replay_only)
     if name.startswith("anthropic/"):
-        return Cassette(AnthropicClient(name.split("/", 1)[1]))
+        return Cassette(AnthropicClient(name.split("/", 1)[1]), replay_only=replay_only)
     raise ValueError(f"unknown model {name!r}: use template, ollama/<model> or anthropic/<model>")
 
 

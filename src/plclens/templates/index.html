@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Compare two versions of a PLC program</h1>
+<p class="sub">PLCopen XML (IEC 61131-3: ST, LD, FBD, SFC). The changes come out most severe first, each with its source path, an explanation and a test step for commissioning.</p>
+<div class="grid" style="margin-top:1.2rem">
+  <form class="card" method="get" action="/compare">
+    <b>Sample project</b>
+    <label for="project">Project</label>
+    <select id="project" name="project">
+      {% for name in projects %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+    </select>
+    <div style="display:flex;gap:.6rem">
+      <div style="flex:1"><label for="old">Old version</label>
+        <select id="old" name="old">{% for v in ["v1","v2","v3","v4","v5"] %}<option{% if v == "v1" %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+      <div style="flex:1"><label for="new">New version</label>
+        <select id="new" name="new">{% for v in ["v1","v2","v3","v4","v5"] %}<option{% if v == "v5" %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+    </div>
+    <label for="model">Explanations by</label>
+    <select id="model" name="model">{% for m in models %}<option value="{{ m }}">{{ m }}{% if m != "template" %} (recorded answers){% endif %}</option>{% endfor %}</select>
+    <p style="margin:1rem 0 0"><button type="submit">Compare</button></p>
+  </form>
+  <form class="card" method="post" action="/upload" enctype="multipart/form-data">
+    <b>Your own files</b>
+    <label for="f-old">Old version (.xml)</label><input id="f-old" type="file" name="old" accept=".xml" required>
+    <label for="f-new">New version (.xml)</label><input id="f-new" type="file" name="new" accept=".xml" required>
+    <label for="u-model">Explanations by</label>
+    <select id="u-model" name="model">{% for m in models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}</select>
+    <p style="margin:1rem 0 0"><button type="submit">Upload and compare</button></p>
+    <p class="sub" style="font-size:13px;margin:.6rem 0 0">Vendor exports (Siemens TIA, Rockwell L5X) are not read. Files stay on this server.</p>
+  </form>
+</div>
+<h2>Generated documentation</h2>
+<p class="sub">I/O list, alarm list, interlocks and trips of one version.</p>
+<p>{% for name, versions in projects.items() %}<b>{{ name }}</b>: {% for v in versions %}<a href="/docs/{{ name }}/{{ v }}">{{ v }}</a>{% if not loop.last %} · {% endif %}{% endfor %}<br>{% endfor %}</p>
+{% endblock %}

@@ -1,0 +1,96 @@
+{
+ "set": "holdout",
+ "model": "template",
+ "change_notes": {
+  "claims": 69,
+  "citation_validity": {
+   "k": 69,
+   "n": 69,
+   "value": 1.0,
+   "wilson95": [
+    0.9473,
+    1.0
+   ]
+  },
+  "kept_by_gate": {
+   "k": 69,
+   "n": 69,
+   "value": 1.0,
+   "wilson95": [
+    0.9473,
+    1.0
+   ]
+  },
+  "model_calls": 0,
+  "repairs": 0,
+  "failed_answers": 0,
+  "faithfulness": {
+   "k": 69,
+   "n": 69,
+   "value": 1.0,
+   "wilson95": [
+    0.9473,
+    1.0
+   ]
+  },
+  "coverage": {
+   "k": 69,
+   "n": 69,
+   "value": 1.0,
+   "wilson95": [
+    0.9473,
+    1.0
+   ]
+  }
+ },
+ "pou_explanations": {
+  "claims": 109,
+  "citation_validity": {
+   "k": 109,
+   "n": 109,
+   "value": 1.0,
+   "wilson95": [
+    0.966,
+    1.0
+   ]
+  },
+  "kept_by_gate": {
+   "k": 109,
+   "n": 109,
+   "value": 1.0,
+   "wilson95": [
+    0.966,
+    1.0
+   ]
+  },
+  "model_calls": 0,
+  "repairs": 0,
+  "failed_answers": 0
+ },
+ "io_table": {
+  "claims": 51,
+  "citation_validity": {
+   "k": 51,
+   "n": 51,
+   "value": 1.0,
+   "wilson95": [
+    0.93,
+    1.0
+   ]
+  },
+  "kept_by_gate": {
+   "k": 51,
+   "n": 51,
+   "value": 1.0,
+   "wilson95": [
+    0.93,
+    1.0
+   ]
+  },
+  "model_calls": 0,
+  "repairs": 0,
+  "failed_answers": 0
+ },
+ "dropped_by_reason": {},
+ "unfaithful": []
+}

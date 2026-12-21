@@ -1,0 +1,11 @@
+.git
+.github
+.claude
+var
+**/__pycache__
+.venv
+evals/holdout
+evals/dev
+evals/results
+docs
+tests

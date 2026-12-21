@@ -54,6 +54,8 @@ def _values(text: str) -> set[str]:
             vals.add(normalize_literal(num))
             continue
         vals.add(normalize_literal(tok))
+    for m in re.finditer(r"\b(TRUE|FALSE)\b", text, re.IGNORECASE):  # BOOL values (found on the held-out set)
+        vals.add(normalize_literal(m.group(1).upper()))
     return vals
 
 

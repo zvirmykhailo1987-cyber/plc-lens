@@ -43,6 +43,6 @@ A detected change matches an expected one when kind and path are equal (exact st
 * **severity accuracy**: matched with the same severity / matched;
 * **critical recall**: expected critical changes found *and* scored critical / all expected critical;
 * with a model: **citation validity** (claims whose every citation is a real path of the project, before the gate),
-  **claims kept** by the gate, **faithfulness** (explanations that pass the deterministic check of `evals/faithfulness.py`).
+  **claims kept** by the gate, **faithfulness** (explanations that pass the deterministic check of `src/plclens/faithful.py`).
 
 95% Wilson intervals are in the result files.

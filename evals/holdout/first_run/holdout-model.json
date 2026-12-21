@@ -1,0 +1,222 @@
+{
+ "set": "holdout",
+ "model": "ollama/qwen2.5:3b-instruct",
+ "change_notes": {
+  "claims": 69,
+  "citation_validity": {
+   "k": 67,
+   "n": 69,
+   "value": 0.971,
+   "wilson95": [
+    0.9003,
+    0.992
+   ]
+  },
+  "kept_by_gate": {
+   "k": 63,
+   "n": 69,
+   "value": 0.913,
+   "wilson95": [
+    0.823,
+    0.9595
+   ]
+  },
+  "model_calls": 11,
+  "repairs": 0,
+  "failed_answers": 0,
+  "faithfulness": {
+   "k": 46,
+   "n": 63,
+   "value": 0.7302,
+   "wilson95": [
+    0.6097,
+    0.8242
+   ]
+  },
+  "coverage": {
+   "k": 63,
+   "n": 69,
+   "value": 0.913,
+   "wilson95": [
+    0.823,
+    0.9595
+   ]
+  }
+ },
+ "pou_explanations": {
+  "claims": 89,
+  "citation_validity": {
+   "k": 89,
+   "n": 89,
+   "value": 1.0,
+   "wilson95": [
+    0.9586,
+    1.0
+   ]
+  },
+  "kept_by_gate": {
+   "k": 65,
+   "n": 89,
+   "value": 0.7303,
+   "wilson95": [
+    0.63,
+    0.8116
+   ]
+  },
+  "model_calls": 12,
+  "repairs": 0,
+  "failed_answers": 0
+ },
+ "io_table": {
+  "claims": 51,
+  "citation_validity": {
+   "k": 51,
+   "n": 51,
+   "value": 1.0,
+   "wilson95": [
+    0.93,
+    1.0
+   ]
+  },
+  "kept_by_gate": {
+   "k": 50,
+   "n": 51,
+   "value": 0.9804,
+   "wilson95": [
+    0.897,
+    0.9965
+   ]
+  },
+  "model_calls": 3,
+  "repairs": 0,
+  "failed_answers": 0
+ },
+ "dropped_by_reason": {
+  "names ...": 27,
+  "states ...": 2,
+  "cites a path that does not exist": 2
+ },
+ "unfaithful": [
+  {
+   "pair": "compressor-v1-v2",
+   "kind": "setpoint_changed",
+   "path": "pou:Protection/out:Alm_HiDischTemp/term:DischTemp_PV,DischTempTripSP",
+   "why": "does not name DischTemp_PV",
+   "text": "The setpoint for the High Discharge Temperature Protection has been changed, moving its activation threshold from 5 to 3 degrees Celsius. This can cause a delay in triggering the protection mechanism and may result in higher discharge temperatures before the system reacts. Before restarting, test the system's response to different temperature scenarios to ensure it operates correctly within the new setpoint range."
+  },
+  {
+   "pair": "compressor-v1-v2",
+   "kind": "setpoint_changed",
+   "path": "var:DischPressHiHiSP",
+   "why": "does not name DischPressHiHiSP",
+   "text": "The setpoint for the High Discharge Pressure Protection has been adjusted from 10.5 to 10. This change can affect how quickly the system responds to pressure issues, potentially leading to earlier or later activation of the protection mechanism. Before restarting, test the system's response to different discharge pressures to ensure it operates correctly within the new setpoint range."
+  },
+  {
+   "pair": "compressor-v1-v2",
+   "kind": "timer_changed",
+   "path": "pou:CompControl/timer:T_DrainOpen",
+   "why": "does not name T_DrainOpen",
+   "text": "The Drain Open timer has been changed from T#3s to T#5s. This can affect the timing of when the drain valve opens, potentially impacting system efficiency or operation. Before restarting, test the system's response to different draining scenarios to ensure it operates correctly within the new timer settings."
+  },
+  {
+   "pair": "compressor-v1-v2",
+   "kind": "setpoint_changed",
+   "path": "var:LoadPressSP",
+   "why": "does not name LoadPressSP",
+   "text": "The setpoint for the Load Pressure Control has been adjusted from 7 to 6.5. This can affect how quickly the system responds to pressure changes, potentially leading to earlier or later activation of the control mechanism. Before restarting, test the system's response to different load pressures to ensure it operates correctly within the new setpoint range."
+  },
+  {
+   "pair": "compressor-v2-v3",
+   "kind": "timer_changed",
+   "path": "pou:Protection/timer:T_OilLo",
+   "why": "does not name T_OilLo",
+   "text": "The timer for the low oil pressure protection has been increased from 5 seconds to 10 seconds. This change can cause a delay in shutting down the compressor when the oil pressure is too low, potentially leading to an oil level issue. Before restarting, test the system under conditions that would normally trigger OilPressLoSP and ensure it activates correctly within the new timer duration."
+  },
+  {
+   "pair": "compressor-v2-v3",
+   "kind": "output_added",
+   "path": "pou:CompControl/out:Cooler_Fan2",
+   "why": "does not name Cooler_Fan2",
+   "text": "A new output has been added to control the cooler fan based on discharge temperature. This change can cause the cooler fan to run at a different time or under different conditions than before, potentially affecting cooling efficiency. Before restarting, test the system under various discharge temperatures and ensure the cooler fan operates as expected."
+  },
+  {
+   "pair": "boiler-v1-v2",
+   "kind": "io_remapped",
+   "path": "var:WaterTemp_PV",
+   "why": "does not name WaterTemp_PV",
+   "text": "The input/output (I/O) address for the water temperature has been changed from %ID20 to %ID24. This change requires that all field wiring be updated to reflect the new address, otherwise incorrect readings could lead to system malfunctions or failures. Before restarting, verify that the correct I/O addresses are being used in the control logic."
+  },
+  {
+   "pair": "boiler-v1-v2",
+   "kind": "alarm_changed",
+   "path": "alarm:Alm_LowWaterPress",
+   "why": "does not name Alm_LowWaterPress",
+   "text": "The alarm for low water pressure has been changed from medium to low priority. This can affect how quickly and prominently the system responds to a low water pressure condition, potentially impacting operator response times or other processes that rely on this alarm. Before restarting, test the system under both old and new conditions to ensure it behaves as expected."
+  },
+  {
+   "pair": "boiler-v1-v2",
+   "kind": "timer_changed",
+   "path": "pou:BMS_Seq/timer:T_Purge",
+   "why": "does not name T_Purge",
+   "text": "The purge timer has been changed from 30 seconds to 20 seconds. This can affect the speed at which the system purges, potentially impacting cleaning cycles or other processes that rely on this timing. Before restarting, test the system under both old and new conditions to ensure it behaves as expected."
+  },
+  {
+   "pair": "boiler-v2-v3",
+   "kind": "setpoint_changed",
+   "path": "var:WaterTempSP",
+   "why": "does not name WaterTempSP",
+   "text": "The water temperature setpoint has been decreased from 75 to 70 degrees Celsius. This can affect the boiler's heating mode and operation. Before testing, ensure that the new setpoint correctly controls the Heat_Request signal based on the current WaterTemp_PV and other conditions."
+  },
+  {
+   "pair": "boiler-v3-v4",
+   "kind": "logic_changed",
+   "path": "pou:BMS_Limits/out:T_LowWater.IN",
+   "why": "does not name T_LowWater.IN",
+   "text": "The logic for the Low Water Pressure alarm has been changed from 'WaterPress_PV < WaterPressLoLoSP' to 'WaterPress_PV <= WaterPressLoLoSP'. This change can cause the system to trigger an alarm at a slightly higher water pressure, which could lead to incorrect activation of safety mechanisms. Before restarting, test the system's response to water pressures just below and just above the new threshold."
+  },
+  {
+   "pair": "mixer-v1-v2",
+   "kind": "setpoint_changed",
+   "path": "var:TargetA_kg",
+   "why": "does not name TargetA_kg",
+   "text": "The process setpoints for transition from DoseA to DoseB and from DoseB to Mix have been adjusted. This can impact the material flow control in the system, potentially leading to over or under dosing. Before restarting, verify that the new setpoints are correctly implemented and adjust any related valves accordingly."
+  },
+  {
+   "pair": "mixer-v2-v3",
+   "kind": "parameter_changed",
+   "path": "pou:HeatCtl/param:C_Clean.PV",
+   "why": "does not name C_Clean.PV",
+   "text": "The Clean-In-Place (CIP) clean frequency has been increased from 20 to 25 times per hour. Test the system to ensure that the new CIP schedule does not cause any unintended operations or malfunctions."
+  },
+  {
+   "pair": "mixer-v2-v3",
+   "kind": "timer_changed",
+   "path": "pou:MixSeq/timer:T_Mix",
+   "why": "does not name T_Mix",
+   "text": "The mixing sequence timer has been shortened from 8 minutes to 6 minutes. Test the system to ensure that the new timing does not cause any issues with the mixing process, such as under-mixing or over-mixing."
+  },
+  {
+   "pair": "mixer-v2-v3",
+   "kind": "alarm_changed",
+   "path": "alarm:Alm_CIP_Due",
+   "why": "does not name Alm_CIP_Due",
+   "text": "The alarm for Cleaning due has been raised from low priority to high priority. Ensure that the new text and priority do not affect system operations incorrectly."
+  },
+  {
+   "pair": "mixer-v3-v4",
+   "kind": "step_removed",
+   "path": "pou:MixSeq/step:Hold",
+   "why": "does not name Hold",
+   "text": "A step in the sequence called N A_Hold was removed, which could result in a change to how the system transitions between states. This can affect the timing and flow of operations within the process. Testing should verify if other steps or sequences are still functioning correctly after this removal."
+  },
+  {
+   "pair": "mixer-v4-v5",
+   "kind": "value_changed",
+   "path": "var:Auto_Mode",
+   "why": "leaves out the old value TRUE",
+   "text": "The initial value of the Auto_Mode variable has been changed from TRUE to FALSE. This change does not affect any immediate operational changes but could impact how other variables are initialized or processed in the system."
+  }
+ ],
+ "model_seconds": 2047.6,
+ "cost_usd": 0
+}

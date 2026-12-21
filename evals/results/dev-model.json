@@ -1,0 +1,196 @@
+{
+ "set": "dev",
+ "model": "ollama/qwen2.5:3b-instruct",
+ "change_notes": {
+  "claims": 46,
+  "citation_validity": {
+   "k": 44,
+   "n": 46,
+   "value": 0.9565,
+   "wilson95": [
+    0.8547,
+    0.988
+   ]
+  },
+  "kept_by_gate": {
+   "k": 38,
+   "n": 46,
+   "value": 0.8261,
+   "wilson95": [
+    0.6928,
+    0.9091
+   ]
+  },
+  "model_calls": 15,
+  "repairs": 0,
+  "failed_answers": 0,
+  "faithfulness": {
+   "k": 25,
+   "n": 38,
+   "value": 0.6579,
+   "wilson95": [
+    0.4989,
+    0.7879
+   ]
+  },
+  "coverage": {
+   "k": 38,
+   "n": 46,
+   "value": 0.8261,
+   "wilson95": [
+    0.6928,
+    0.9091
+   ]
+  }
+ },
+ "pou_explanations": {
+  "claims": 50,
+  "citation_validity": {
+   "k": 50,
+   "n": 50,
+   "value": 1.0,
+   "wilson95": [
+    0.9286,
+    1.0
+   ]
+  },
+  "kept_by_gate": {
+   "k": 36,
+   "n": 50,
+   "value": 0.72,
+   "wilson95": [
+    0.5833,
+    0.8253
+   ]
+  },
+  "model_calls": 7,
+  "repairs": 0,
+  "failed_answers": 0
+ },
+ "io_table": {
+  "claims": 33,
+  "citation_validity": {
+   "k": 33,
+   "n": 33,
+   "value": 1.0,
+   "wilson95": [
+    0.8957,
+    1.0
+   ]
+  },
+  "kept_by_gate": {
+   "k": 32,
+   "n": 33,
+   "value": 0.9697,
+   "wilson95": [
+    0.8468,
+    0.9946
+   ]
+  },
+  "model_calls": 3,
+  "repairs": 0,
+  "failed_answers": 0
+ },
+ "dropped_by_reason": {
+  "names ...": 15,
+  "states ...": 4,
+  "cites a path that does not exist": 2,
+  "copies paths into the text instead of explaining": 1,
+  "says ... (polarity)": 1
+ },
+ "unfaithful": [
+  {
+   "pair": "pump_station-v1-v2",
+   "kind": "timer_changed",
+   "path": "pou:LevelLogic/timer:T_DryRun",
+   "why": "does not name T_DryRun",
+   "text": "The timer for the Dry Run condition has changed from 5 seconds to 8 seconds. This can affect how quickly the system responds to low water levels, potentially leading to longer shutdowns or startups depending on the current conditions. Before restarting, test the system under various water level scenarios to ensure it behaves as expected with the new timer setting."
+  },
+  {
+   "pair": "pump_station-v1-v2",
+   "kind": "setpoint_changed",
+   "path": "var:LevelStartSP",
+   "why": "does not name LevelStartSP",
+   "text": "The process setpoint for starting automatic demand has changed from 70 to 75. This can affect how often the system switches between manual and automatic modes based on water levels. Before restarting, test different water level conditions to ensure the system transitions smoothly between auto and manual control."
+  },
+  {
+   "pair": "conveyor-v1-v2",
+   "kind": "timer_changed",
+   "path": "pou:BeltSequence/timer:T_Warn",
+   "why": "does not name T_Warn",
+   "text": "The warning timer has been changed from a duration of 5 seconds to 2 seconds. This can cause the conveyor belt sequence to trigger an alert more frequently, potentially leading to unnecessary alerts if not adjusted properly."
+  },
+  {
+   "pair": "conveyor-v4-v5",
+   "kind": "step_added",
+   "path": "pou:BeltSequence/step:Jog",
+   "why": "does not name Jog",
+   "text": "A new step called N A_Jog has been added to the BeltSequence. This can lead to different behavior during jogging, potentially affecting manual operation or maintenance procedures. Testing should include both normal and jog operations to ensure everything works as expected."
+  },
+  {
+   "pair": "conveyor-v1-v5",
+   "kind": "setpoint_changed",
+   "path": "var:MinSpeed_Hz",
+   "why": "does not name MinSpeed_Hz",
+   "text": "The setpoint for the minimum speed has been changed from 8 Hz to 5 Hz. This means that the system will now trigger a protection when the motor speed drops below 5 Hz instead of 8 Hz. Before restarting, test the system under conditions where the conveyor belt is running at or below this new threshold to ensure proper detection and response."
+  },
+  {
+   "pair": "conveyor-v1-v5",
+   "kind": "timer_changed",
+   "path": "pou:BeltMonitor/timer:T_Slip",
+   "why": "does not name T_Slip",
+   "text": "The protection timer for the slip condition has been changed from 2 seconds to 4 seconds. This means that the system will now wait longer before triggering a warning state if the motor speed drops below the minimum setpoint. Before restarting, test the system under conditions where the conveyor belt is running at or below this new threshold to ensure proper detection and response."
+  },
+  {
+   "pair": "conveyor-v1-v5",
+   "kind": "timer_changed",
+   "path": "pou:BeltSequence/timer:T_Warn",
+   "why": "does not name T_Warn",
+   "text": "The warning timer has been changed from 5 seconds to 2 seconds. This means that the system will now wait longer before triggering a warning state if the motor speed drops below the minimum setpoint. Before restarting, test the system under conditions where the conveyor belt is running at or below this new threshold to ensure proper detection and response."
+  },
+  {
+   "pair": "conveyor-v1-v5",
+   "kind": "alarm_changed",
+   "path": "alarm:Alm_Misalign",
+   "why": "does not name Alm_Misalign",
+   "text": "The Belt misalignment alarm has been changed from medium severity to low severity. This means that the system will now trigger a lower priority warning for belt misalignment, which can lead to potential issues with safety protocols as the system might fail to detect when the belt is out of alignment. Before restarting, test the system under conditions where the conveyor belt should be aligned and misaligned to ensure proper detection and response."
+  },
+  {
+   "pair": "tank_level-v4-v5",
+   "kind": "setpoint_changed",
+   "path": "pou:TankControl/out:Heater/term:Temp_PV,TempSP",
+   "why": "does not name Temp_PV",
+   "text": "The heater setpoint has been changed from 2 to 5. This can affect the temperature control of the tank, potentially leading to overheating if not properly tested. Before restarting, test that the heater operates correctly at both new and old setpoints."
+  },
+  {
+   "pair": "tank_level-v1-v5",
+   "kind": "trip_removed",
+   "path": "pou:Protections/out:HiHiTrip/term:LSHH_Tank",
+   "why": "does not name LSHH_Tank",
+   "text": "The HiHiTrip protection has been removed, which means that the system will not trip when the level exceeds the high-high setpoint. This can lead to a loss of control over the tank's temperature and pressure if the level gets too high. Before restarting, test the system to ensure it does not exceed the new setpoints."
+  },
+  {
+   "pair": "tank_level-v1-v5",
+   "kind": "setpoint_changed",
+   "path": "pou:TankControl/out:Heater/term:Temp_PV,TempSP",
+   "why": "does not name Temp_PV",
+   "text": "The Heater's temperature setpoint has been increased from 2 to 5, which means the system will only allow the heater to operate when the tank temperature is within a tighter range. Before restarting, test the system to ensure that it does not exceed these new limits and that the heater operates correctly."
+  },
+  {
+   "pair": "tank_level-v1-v5",
+   "kind": "interlock_added",
+   "path": "pou:Protections/out:HeaterPermit/term:PanelDoor_Closed",
+   "why": "does not name PanelDoor_Closed",
+   "text": "A new interlock has been added for the HeaterPermit condition. The heater will only be allowed to operate when the door is closed and the level is above 25%. Before restarting, test the system to ensure that the heater does not start when these conditions are not met."
+  },
+  {
+   "pair": "tank_level-v1-v5",
+   "kind": "io_added",
+   "path": "var:PanelDoor_Closed",
+   "why": "does not name PanelDoor_Closed",
+   "text": "A new I/O point for the Heater panel door closed condition has been added. Before restarting, test the system to ensure that this new input correctly reflects whether the heater panel door is open or closed."
+  }
+ ],
+ "model_seconds": 2003.3,
+ "cost_usd": 0
+}

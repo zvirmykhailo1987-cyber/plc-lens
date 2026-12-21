@@ -1,0 +1,8 @@
+{
+ "model": "ollama/qwen2.5:3b-instruct",
+ "seconds": 38.92,
+ "system": "You explain PLC control logic to a commissioning engineer. Use only the facts given; do not guess what is not there. Write short, plain sentences. Every claim must cite, in `cites`, one or more paths copied exactly from the facts (the text before the colon), for example `pou:Main/out:Valve_Open` or `var:Door_Closed`. Name tags exactly as written in the facts. Write paths only in `cites`, never in the text. Do not state a number, address or tag that the cited facts do not contain. Answer in JSON matching the schema. You are given changes found by a deterministic diff between two versions of a project, with their severity. Do not change or question the severity. For each change write one note in your own words (do not copy the fact lines, do not write paths in the text): what changed, what it can do on the plant, and what to test before restart. Give the change id exactly as written.",
+ "user": "Project TankLevel, from version 1 to 2. Write exactly one note for each of C1. In `change` put the id (C1, C2...). In `cites` put paths copied from the lines under that change (the text before the colon), never the id.\n\nCHANGE C1 (critical, setpoint_changed)\nvar:HiHiSP: setpoint_changed, severity critical: before 90; after 97. protection setpoint, the change makes the protection act later\npou:Protections/out:HiHiTrip: HiHiTrip := LSHH_Tank OR Level_PV > HiHiSP",
+ "history": [],
+ "response": "{\n  \"notes\": [\n    {\n      \"change\": \"C1\",\n      \"text\": \"var:HiHiSP: setpoint_changed, severity critical: before 90; after 97. protection setpoint, the change makes the protection act later\",\n      \"cites\": [\"var:HiHiSP\", \"pou:Protections/out:HiHiTrip\"]\n    }\n  ]\n}"
+}

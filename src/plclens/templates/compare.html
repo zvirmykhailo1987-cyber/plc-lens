@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ pair.label }} · plc-lens{% endblock %}
+{% block style %}
+.summary{display:flex;flex-wrap:wrap;gap:1.6rem;margin:1rem 0 .4rem;align-items:flex-end}
+.num{font-size:1.7rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.num small{display:block;font-size:12px;font-weight:500;color:var(--sub);margin-top:.25rem}
+.num.critical{color:var(--crit)}.num.high{color:var(--high)}
+.change{border:1px solid var(--line);border-radius:6px;margin:.8rem 0;display:grid;grid-template-columns:6.2rem 1fr 15rem}
+.change.critical{border-left:4px solid var(--crit)}.change.high{border-left:4px solid var(--high)}
+.change>div{padding:.8rem .9rem}
+.change .left{border-right:1px solid var(--line)}
+.change .right{border-left:1px solid var(--line);background:var(--soft)}
+.kind{font-weight:650}
+.ba{margin:.35rem 0;font-size:14px}
+.ba span{font:13px ui-monospace,Consolas,monospace;background:var(--soft);padding:.05rem .3rem;border-radius:3px}
+.why{font-size:13.5px;color:var(--sub)}
+.note{margin:.55rem 0 0;padding:.5rem .7rem;border-left:3px solid var(--accent);background:#f3f7fc;font-size:14px}
+.note .cites{display:block;margin-top:.25rem;font-size:12px}
+details{margin-top:.45rem;font-size:13px;color:var(--sub)}
+.test{font-size:13.5px;margin-top:.5rem}
+.verdict{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+.verdict.confirmed{color:var(--ok)}.verdict.wrong{color:var(--crit)}
+.right input[type=text]{font-size:13px;padding:.3rem .4rem;margin-bottom:.4rem}
+.right .btns{display:flex;gap:.4rem;flex-wrap:wrap}
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:.6rem}
+.toolbar form{display:flex;gap:.4rem;align-items:center}
+.toolbar select{width:auto}
+@media (max-width:820px){.change{grid-template-columns:1fr}.change .left,.change .right{border:0}}
+{% endblock %}
+{% block main %}
+<p class="sub" style="margin:0"><a href="/">← choose another pair</a></p>
+<h1>{{ pair.label }}</h1>
+<p class="sub" style="margin:0">{{ new.name }}: version {{ old.version }} → {{ new.version }}. Explanations by <b>{{ gated.model or model }}</b>.</p>
+
+<div class="summary">
+  <div class="num">{{ changes|length }}<small>changes</small></div>
+  <div class="num critical">{{ counts.critical }}<small>critical</small></div>
+  <div class="num high">{{ counts.high }}<small>high</small></div>
+  <div class="num">{{ counts.medium }}<small>medium</small></div>
+  <div class="num">{{ counts.low }}<small>low</small></div>
+  <div class="num">{{ reviewed }}/{{ changes|length }}<small>reviewed by a person</small></div>
+  <div class="num" style="color:var(--sub)">{{ xml_lines }}<small>XML lines differ</small></div>
+</div>
+
+<div class="toolbar">
+  <form method="get" action="/compare">
+    {% if pair.key.startswith("upload:") %}<input type="hidden" name="upload" value="{{ pair.key[7:] }}">{% else %}
+    <input type="hidden" name="project" value="{{ request.query_params.get('project') }}"><input type="hidden" name="old" value="{{ request.query_params.get('old') }}"><input type="hidden" name="new" value="{{ request.query_params.get('new') }}">{% endif %}
+    <select name="model" aria-label="Explanations by">{% for m in models %}<option value="{{ m }}"{% if m == model %} selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+    <button class="ghost" type="submit">Explain again</button>
+  </form>
+  <a class="btn ghost" href="/checklist?{{ pair.query }}">Commissioning checklist</a>
+  <a class="btn ghost" href="/checklist?{{ pair.query }}&fmt=md">Checklist (Markdown)</a>
+  <a class="btn ghost" href="/api/compare?{{ pair.query }}&model={{ model }}">JSON</a>
+</div>
+
+{% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
+{% for w in warnings %}<div class="notice">Parser warning, {{ w }}</div>{% endfor %}
+{% if not changes %}<p class="card">No semantic change between these versions.</p>{% endif %}
+
+{% for r in rows %}{% set c = r.c %}
+<section class="change {{ c.severity }}" id="c-{{ r.id }}">
+  <div class="left"><span class="sev {{ c.severity }}">{{ c.severity }}</span></div>
+  <div>
+    <div class="kind">{{ c.kind.replace("_", " ") }}</div>
+    <code>{{ c.path }}</code>
+    <div class="ba">before <span>{{ c.before or "—" }}</span> → after <span>{{ c.after or "—" }}</span></div>
+    <div class="why">Why this severity: {{ c.reason }}</div>
+    {% for n in r.notes %}
+    <div class="note">{{ n.text }}<span class="cites">cites {% for p in n.cites %}<code>{{ p }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</span></div>
+    {% else %}
+    <div class="note" style="border-color:var(--line);background:#fff;color:var(--sub)">No explanation passed the citation gate for this change.</div>
+    {% endfor %}
+    {% if r.dropped %}<details><summary>{{ r.dropped|length }} explanation{{ "s" if r.dropped|length > 1 }} dropped by the citation gate</summary>
+      {% for d in r.dropped %}<p style="margin:.3rem 0">“{{ d.text }}” — <b>{{ d.why }}</b></p>{% endfor %}</details>{% endif %}
+    {% if c.evidence %}<details><summary>Other paths involved</summary>{% for p in c.evidence %}<code>{{ p }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</details>{% endif %}
+    <div class="test"><b>Test on site:</b> {{ r.test }}</div>
+  </div>
+  <div class="right">
+    {% if r.review %}<div class="verdict {{ r.review.verdict }}">{{ r.review.verdict }}</div>
+      <div class="why" style="margin-bottom:.4rem">{{ r.review.who or "reviewer" }}{% if r.review.note %}: {{ r.review.note }}{% endif %}</div>{% endif %}
+    <form method="post" action="/review">
+      <input type="hidden" name="pair" value="{{ pair.key }}">
+      <input type="hidden" name="change_id" value="{{ r.id }}">
+      <input type="hidden" name="back" value="{{ request.url.path }}?{{ request.url.query }}">
+      <input type="text" name="who" placeholder="your name" aria-label="Reviewer" value="{{ r.review.who or '' }}">
+      <input type="text" name="note" placeholder="note (optional)" aria-label="Note">
+      <div class="btns">
+        <button class="ok" name="verdict" value="confirmed">Confirmed</button>
+        <button class="bad" name="verdict" value="wrong">Wrong</button>
+        {% if r.review %}<button class="ghost" name="verdict" value="clear">Clear</button>{% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}
