@@ -25,6 +25,8 @@ jobs:
         run: ruff format --check . && ruff check .
       - name: types
         run: mypy
+      - name: known vulnerabilities in the dependencies
+        run: pip-audit --progress-spinner off .
       - name: samples are what the generator writes
         run: python scripts/make_samples.py --check
       - name: tests, end-to-end included (coverage gate in pyproject)
@@ -40,3 +42,12 @@ jobs:
           python -m plclens.evals --set holdout --model template --out evals/results/holdout-template.json --verify
           python -m plclens.evals --set dev --model ollama/qwen2.5:3b-instruct --out evals/results/dev-model.json --verify
           python -m plclens.evals --set holdout --model ollama/qwen2.5:3b-instruct --out evals/results/holdout-model-after.json --verify
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build the image
+        run: docker build -t plclens:smoke .
+      - name: smoke test with the demo server's limits (non-root, read-only, 512 MB)
+        run: scripts/smoke_container.sh plclens:smoke
