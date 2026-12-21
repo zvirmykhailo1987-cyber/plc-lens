@@ -1,0 +1,126 @@
+{
+ "set": "holdout",
+ "model": "ollama/qwen2.5:3b-instruct",
+ "change_notes": {
+  "claims": 69,
+  "citation_validity": {
+   "k": 67,
+   "n": 69,
+   "value": 0.971,
+   "wilson95": [
+    0.9003,
+    0.992
+   ]
+  },
+  "kept_by_gate": {
+   "k": 57,
+   "n": 69,
+   "value": 0.8261,
+   "wilson95": [
+    0.7202,
+    0.8976
+   ]
+  },
+  "model_calls": 11,
+  "repairs": 0,
+  "failed_answers": 0,
+  "faithfulness": {
+   "k": 55,
+   "n": 57,
+   "value": 0.9649,
+   "wilson95": [
+    0.8808,
+    0.9903
+   ]
+  },
+  "coverage": {
+   "k": 57,
+   "n": 69,
+   "value": 0.8261,
+   "wilson95": [
+    0.7202,
+    0.8976
+   ]
+  },
+  "faithful_of_all_changes": {
+   "k": 55,
+   "n": 69,
+   "value": 0.7971,
+   "wilson95": [
+    0.6878,
+    0.8751
+   ]
+  }
+ },
+ "pou_explanations": {
+  "claims": 89,
+  "citation_validity": {
+   "k": 89,
+   "n": 89,
+   "value": 1.0,
+   "wilson95": [
+    0.9586,
+    1.0
+   ]
+  },
+  "kept_by_gate": {
+   "k": 65,
+   "n": 89,
+   "value": 0.7303,
+   "wilson95": [
+    0.63,
+    0.8116
+   ]
+  },
+  "model_calls": 12,
+  "repairs": 0,
+  "failed_answers": 0
+ },
+ "io_table": {
+  "claims": 51,
+  "citation_validity": {
+   "k": 51,
+   "n": 51,
+   "value": 1.0,
+   "wilson95": [
+    0.93,
+    1.0
+   ]
+  },
+  "kept_by_gate": {
+   "k": 50,
+   "n": 51,
+   "value": 0.9804,
+   "wilson95": [
+    0.897,
+    0.9965
+   ]
+  },
+  "model_calls": 3,
+  "repairs": 0,
+  "failed_answers": 0
+ },
+ "dropped_by_reason": {
+  "names ...": 32,
+  "states ...": 3,
+  "cites a path that does not exist": 2
+ },
+ "unfaithful": [
+  {
+   "pair": "compressor-v1-v2",
+   "kind": "setpoint_changed",
+   "path": "var:DischPressHiHiSP",
+   "why": "says the value went up; it went down",
+   "text": "DischPressHiHiSP: The discharge pressure high-high setpoint was increased from 10.5 to 10, causing the protection to act sooner. This means more protection is applied when the discharge pressure exceeds the threshold."
+  },
+  {
+   "pair": "mixer-v2-v4",
+   "kind": "timer_changed",
+   "path": "pou:MixSeq/timer:T_Mix",
+   "why": "leaves out the old value T#8m",
+   "text": "The T_Mix timer has been changed from 8m to 6m. This can cause issues if the process was previously dependent on this specific timing for a certain operation or condition. Test by simulating scenarios that would have triggered the old behavior to ensure the new logic works as expected."
+  }
+ ],
+ "model_seconds": 5347.0,
+ "cost_usd": 0
+}

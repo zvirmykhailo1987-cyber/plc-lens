@@ -31,17 +31,20 @@ jobs:
         run: python scripts/make_samples.py --check
       - name: tests, end-to-end included (coverage gate in pyproject)
         run: pytest -q --cov=plclens
-      - name: held-out first run is untouched
-        working-directory: evals/holdout/first_run
-        run: sha256sum -c FIRST_RUN.sha256
+      - name: held-out first and second runs, and the frozen v1 model results, are untouched
+        run: |
+          (cd evals/holdout/first_run && sha256sum -c FIRST_RUN.sha256)
+          (cd evals/holdout/second_run && sha256sum -c SECOND_RUN.sha256)
+          (cd evals/results/v1 && sha256sum -c RESULTS.sha256)
       - name: eval gate (results must be reproduced exactly)
         run: |
           python -m plclens.evals --set dev --out evals/results/dev.json --verify
           python -m plclens.evals --set holdout --out evals/results/holdout-after.json --verify
           python -m plclens.evals --set dev --model template --out evals/results/dev-template.json --verify
           python -m plclens.evals --set holdout --model template --out evals/results/holdout-template.json --verify
-          python -m plclens.evals --set dev --model ollama/qwen2.5:3b-instruct --out evals/results/dev-model.json --verify
-          python -m plclens.evals --set holdout --model ollama/qwen2.5:3b-instruct --out evals/results/holdout-model-after.json --verify
+          python -m plclens.evals --set holdout --labels v2 --out evals/results/holdout-rules-v2.json --verify
+          python -m plclens.evals --set dev --model ollama/qwen2.5:3b-instruct --out evals/results/dev-model-v2.json --verify
+          python -m plclens.evals --set holdout --model ollama/qwen2.5:3b-instruct --out evals/holdout/second_run/holdout-model.json --verify
 
   container:
     runs-on: ubuntu-latest
