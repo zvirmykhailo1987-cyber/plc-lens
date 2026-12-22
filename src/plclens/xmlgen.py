@@ -331,7 +331,8 @@ class ProjectSpec:
         raise KeyError(name)
 
     def to_xml(self) -> bytes:
-        root = etree.Element(_E + "project", nsmap={None: TC6, "xhtml": XHTML})
+        nsmap: dict[Any, str] = {None: TC6, "xhtml": XHTML}  # None = default namespace; lxml-stubs types keys as str
+        root = etree.Element(_E + "project", nsmap=nsmap)
         _sub(
             root,
             "fileHeader",
